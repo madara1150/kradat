@@ -1,0 +1,32 @@
+# A version tag builds the installer and puts it on the Releases page.
+#   npm version patch   (or minor, major)
+#   git push --follow-tags
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Tag and package.json agree
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: npm run build
+      - name: Checksum
+        shell: bash
+        run: cd dist && sha256sum KradatSetup.exe > KradatSetup.exe.sha256 && cat KradatSetup.exe.sha256
+      - name: Publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=()
+          if [ -f "docs/releases/$GITHUB_REF_NAME.md" ]; then notes=(--notes-file "docs/releases/$GITHUB_REF_NAME.md"); else notes=(--generate-notes); fi
+          gh release create "$GITHUB_REF_NAME" dist/KradatSetup.exe dist/KradatSetup.exe.sha256 --title "Kradat $GITHUB_REF_NAME" "${notes[@]}"

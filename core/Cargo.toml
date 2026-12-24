@@ -1,0 +1,34 @@
+[package]
+name = "kradat-core"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hayro = "0.10"
+lopdf = { version = "0.48", default-features = false }
+ironcalc = { version = "0.9", default-features = false }
+ironcalc_base = "0.9"
+icu_segmenter = { version = "2", default-features = false, features = ["compiled_data"] }
+subsetter = "0.2"
+rustybuzz = "0.20"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+quick-xml = "0.43"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+flate2 = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+panic = "abort"
+
+[lints.clippy]
+needless_range_loop = "allow"
+type_complexity = "allow"
+chunks_exact_to_as_chunks = "allow"

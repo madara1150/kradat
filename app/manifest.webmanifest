@@ -1,0 +1,15 @@
+{
+  "name": "กระดาษ", "short_name": "กระดาษ", "lang": "th", "description": "เอกสาร ตาราง และ PDF ภาษาไทย",
+  "start_url": "./", "scope": "./", "id": "kradat", "display": "standalone", "display_override": ["window-controls-overlay"],
+  "background_color": "#eceef3", "theme_color": "#e9ecf2",
+  "icons": [
+    { "src": "icon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "icon-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "icon-192.png", "type": "image/png", "sizes": "192x192" }
+  ],
+  "launch_handler": { "client_mode": "focus-existing" },
+  "file_handlers": [{ "action": "./", "accept": {
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+    "application/pdf": [".pdf"], "text/csv": [".csv"], "text/plain": [".txt"] } }]
+}

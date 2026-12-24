@@ -1,0 +1,79 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="ติดตั้งกระดาษ" Width="800" Height="500" WindowStyle="None" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Panel}" Foreground="{DynamicResource Ink}" FontFamily="{DynamicResource Body}" FontSize="14"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
+  <s:WindowChrome.WindowChrome><s:WindowChrome CaptionHeight="44" ResizeBorderThickness="0" GlassFrameThickness="0,0,0,1" CornerRadius="0"/></s:WindowChrome.WindowChrome>
+  <Window.Resources>
+    <Style x:Key="Focus"><Setter Property="Control.Template"><Setter.Value><ControlTemplate>
+      <Border Margin="-3" CornerRadius="11" BorderThickness="2" BorderBrush="{DynamicResource Acc}"/></ControlTemplate></Setter.Value></Setter></Style>
+    <Style TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="Height" Value="40"/><Setter Property="Padding" Value="20,0"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value=".5"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Main" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="MinWidth" Value="132"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="B" Background="{DynamicResource Acc}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource AccHover}"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Cap" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Width" Value="46"/><Setter Property="Height" Value="36"/><Setter Property="Padding" Value="0"/><Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="s:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+    </Style>
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+        <StackPanel Orientation="Horizontal" Background="Transparent">
+          <Border x:Name="B" Width="20" Height="20" CornerRadius="5" BorderThickness="1" BorderBrush="{DynamicResource Mute}" Background="Transparent">
+            <Path x:Name="T" Data="M4.5 9.5 L8 13 L14 6" Stroke="White" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Hidden"/></Border>
+          <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center"/></StackPanel>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="T" Property="Visibility" Value="Visible"/><Setter TargetName="B" Property="Background" Value="{DynamicResource Acc}"/><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Acc}"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ToolTip"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToolTip">
+      <Border Background="{DynamicResource Ink}" CornerRadius="6" Padding="10,6" TextElement.Foreground="{DynamicResource Panel}"><ContentPresenter/></Border></ControlTemplate></Setter.Value></Setter></Style>
+    <Style x:Key="H" TargetType="TextBlock"><Setter Property="FontFamily" Value="{DynamicResource Display}"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="44"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+    <Style x:Key="P" TargetType="TextBlock"><Setter Property="FontSize" Value="15"/><Setter Property="LineHeight" Value="25"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Foreground" Value="{DynamicResource Mute}"/></Style>
+  </Window.Resources>
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="336"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Border Background="{DynamicResource Desk}"><Canvas x:Name="Art" Width="60" Height="64" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+    <Grid Grid.Column="1">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,4,0">
+        <Button x:Name="Min" Style="{StaticResource Cap}" AutomationProperties.Name="ย่อหน้าต่าง"><Path Data="M0 .5 H11" Stroke="{DynamicResource Ink}" StrokeThickness="1"/></Button>
+        <Button x:Name="X" Style="{StaticResource Cap}" AutomationProperties.Name="ปิด"><Path Data="M0 0 L10 10 M10 0 L0 10" Stroke="{DynamicResource Ink}" StrokeThickness="1.1"/></Button>
+      </StackPanel>
+      <DockPanel Margin="44,72,44,36" LastChildFill="True">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button x:Name="No" Margin="0,0,10,0" MinWidth="96"/>
+          <Button x:Name="Go" Style="{StaticResource Main}" IsDefault="True"/>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock x:Name="Head" Style="{StaticResource H}"/>
+          <TextBlock x:Name="Text" Style="{StaticResource P}" Margin="0,4,0,0" AutomationProperties.LiveSetting="Polite"/>
+          <TextBlock x:Name="Pct" FontSize="15" Margin="0,16,0,0" Visibility="Collapsed"/>
+          <StackPanel x:Name="Opts" Margin="0,30,0,0">
+            <TextBlock Text="ติดตั้งไว้ที่" FontWeight="Bold"/>
+            <Grid Margin="0,8,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock x:Name="Where" VerticalAlignment="Center" Foreground="{DynamicResource Mute}" TextTrimming="CharacterEllipsis"/>
+              <Button x:Name="Pick" Grid.Column="1" Height="34" Padding="14,0" Margin="12,0,0,0">เปลี่ยน…</Button></Grid>
+            <CheckBox x:Name="Desk" Margin="0,16,0,0" IsChecked="True" HorizontalAlignment="Left">สร้างทางลัดบนเดสก์ท็อป</CheckBox>
+          </StackPanel>
+        </StackPanel>
+      </DockPanel>
+    </Grid>
+  </Grid>
+</Window>

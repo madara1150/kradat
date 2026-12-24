@@ -1,0 +1,14 @@
+{
+  "name": "kradat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Thai-first office app: Word, Excel and PDF in one window",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "repository": "github:madara1150/kradat",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs --open",
+    "build": "node win/build.mjs",
+    "test:installer": "node test/installer.mjs"
+  }
+}

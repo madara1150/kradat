@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; frame-src blob:; object-src 'none'">
+<title>กระดาษ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#e9ecf2">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-kind="home">
+<header id="bar">
+  <button id="home" class="ib" aria-label="หน้าแรก"></button>
+  <div id="tabs" role="tablist" aria-label="ไฟล์ที่เปิด"></div>
+  <button id="new" class="ib" aria-label="สร้างหรือเปิดไฟล์"></button>
+  <div class="grow drag"></div>
+  <button id="cmd"><span class="ico"></span><span>ค้นหาคำสั่ง</span><kbd>Ctrl K</kbd></button>
+  <button id="share" class="btn">ส่งออก</button>
+  <button id="save" class="btn primary">บันทึก</button>
+</header>
+<div id="tools" role="toolbar" aria-label="เครื่องมือ"></div>
+<main id="main"></main>
+<footer id="status"></footer>
+<div id="toasts" aria-live="polite"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
