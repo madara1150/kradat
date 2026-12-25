@@ -130,7 +130,8 @@ await part('pdf', async () => {
 });
 await part('window', async () => {
   await run(() => { localStorage.theme = 'dark'; kradat.show(kradat.eds[0]); }); await key('k', 'cmd'); await wait(300); await type('b'); shot('10-palette'); await key('\x1b'); await wait(200);
-  await run(() => ask('full')); await wait(3000); shot('11-full-screen'); check('full screen', await run(async () => (await ask('window')).full && 'full' in document.documentElement.dataset)); await run(() => ask('full')); await wait(3000);
+  const full = async want => { const t = Date.now(); await run(() => ask('full')); let k; while ((k = await run(async () => (await ask('window')).full && 'full' in document.documentElement.dataset)) !== want && Date.now() - t < 60000) await wait(300); await wait(1500); log(`full screen ${want} after ${Date.now() - t} ms`); return k === want; };
+  const on = await full(true); shot('11-full-screen'); check('full screen', on); check('and back', await full(false));
   await click('#share'); check('export menu', await run(() => document.querySelectorAll('.pop .mi').length > 1)); await key('\x1b'); shot('12-window');
   log(JSON.stringify(await run(() => ask('window'))));
 });
@@ -148,8 +149,8 @@ await part('update', async () => {
   const before = running()[0]; for (let i = 0; i < 400 && (running()[0] === before || !running().length); i++) await wait(100);
   if (existsSync(T + '/open.txt')) log('open said: ' + readFileSync(T + '/open.txt', 'utf8'));
   if (!running().length) { shot('not-open'); log('by hand: ' + sh('open', APP) + sh('codesign', '--verify', '--deep', '--strict', APP)); await wait(4000); log('then running: ' + running()); }
-  await run(() => 1); await wait(1200); shot('16-after'); log(await run(() => document.querySelector('dialog')?.innerText || '')); eq('the new version runs, no more button', [await btn(), sh('defaults', 'read', APP + '/Contents/Info', 'CFBundleShortVersionString').trim()], ['', NEW]);
-  check('says so', await run(() => /อัปเดตเป็นรุ่น 9\.9\.9 แล้ว/.test(document.body.textContent)));
+  const said = await run(async () => { for (let i = 0; i < 60; i++) { if (/อัปเดตเป็นรุ่น 9\.9\.9 แล้ว/.test(document.body.textContent)) return true; await wait(100); } return false; }); await wait(1000); shot('16-after'); log(await run(() => document.querySelector('dialog')?.innerText || '')); eq('the new version runs, no more button', [await btn(), sh('defaults', 'read', APP + '/Contents/Info', 'CFBundleShortVersionString').trim()], ['', NEW]);
+  check('says so', said);
   check('unsaved work can be recovered', await run(async () => { const b = [...document.querySelectorAll('.homep button')].find(b => b.textContent === 'กู้คืน'); if (!b) return false; b.click(); await wait(900); return kradat.cur.d.text().includes('w'); }));
   eq('recent files are still there', await run(async () => { kradat.show(null); await wait(400); return document.querySelectorAll('.homep .rec[role=button]').length; }), 3);
   check('one program, no disk left', running().length === 1 && !sh('hdiutil', 'info').includes('kradat-update'), running()); check('downloads are removed', !readdirSync(os.tmpdir()).some(f => f.startsWith('kradat-update-')), readdirSync(os.tmpdir()));
