@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26-intel]
+        os: [macos-26, macos-15, macos-26-intel, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -33,6 +33,16 @@ jobs:
           exit ${PIPESTATUS[0]}
       - name: Use it
         run: node mac/test.mjs seen/run
+      - name: The one for release starts
+        if: always()
+        run: |
+          pkill -x Kradat || true
+          { PYTHON=~/dmg/bin/python node mac/build.mjs
+            mkdir -p /tmp/real/disk && hdiutil attach -readonly -nobrowse -mountpoint /tmp/real/disk dist/Kradat.dmg
+            ditto /tmp/real/disk/Kradat.app /tmp/real/Kradat.app && codesign --verify --deep --strict /tmp/real/Kradat.app && lipo -archs /tmp/real/Kradat.app/Contents/MacOS/Kradat
+            if strings /tmp/real/Kradat.app/Contents/MacOS/Kradat | grep kradat-test; then echo "test code inside"; exit 1; fi
+            open /tmp/real/Kradat.app; sleep 12; pgrep -x Kradat && screencapture -x seen/real.png && echo "the real one runs"; } 2>&1 | tee seen/real.txt
+          exit ${PIPESTATUS[0]}
       - name: Keep what it saw
         if: always() && github.ref == 'refs/heads/macos'
         run: |
