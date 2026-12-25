@@ -25,7 +25,7 @@ jobs:
           path: dist/KradatSetup.exe
           if-no-files-found: error
   mac:
-    runs-on: macos-26
+    runs-on: macos-26-intel # builds for both kinds of processor; the Apple silicon machines are often all taken
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
