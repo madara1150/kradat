@@ -5,8 +5,8 @@ const ask = (what, o = {}) => port.postMessage({ what, ...o });
 
 /** The key that goes with letters and clicks: ⌘ on a Mac, Ctrl elsewhere. */
 export const cmd = e => MAC ? e.metaKey : e.ctrlKey;
-/** ⌘H, ⌘M, ⌘Q and ⌘W belong to the system. */
-export const taken = e => MAC && e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && ['KeyH', 'KeyM', 'KeyQ', 'KeyW'].includes(e.code);
+/** ⌘H, ⌘M, ⌘Q, ⌘W, and ⌃⌘ with any key belong to the system. */
+export const taken = e => MAC && e.metaKey && (e.ctrlKey || !e.shiftKey && !e.altKey && ['KeyH', 'KeyM', 'KeyQ', 'KeyW'].includes(e.code));
 const OWN = { H: '⌃', Space: '⌃' }, SIGN = { Enter: '↩', Delete: '⌫', Tab: '⇥' };
 /** Key names inside any text, as this computer writes them: Ctrl+Shift+S or ⇧⌘S. */
 export const keys = s => !MAC || !s ? s : s.replace(/((?:(?:Ctrl|Alt|Shift)\+)+)([^\s)]+)|\bDelete\b/g, (all, mods, k) => !mods ? SIGN.Delete

@@ -30,7 +30,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigation
   var window: NSWindow!, page: Page!
   var dirty = false, sure = false, asking = false, ready = false
   var waiting: [URL] = [] // files from Finder, until the page can take them
-  var lastDown: NSEvent?
+  var lastDown: NSEvent?, naming: NSKeyValueObservation?
   let site = Site(), files = Files()
 
   func applicationDidFinishLaunching(_: Notification) {
@@ -62,6 +62,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigation
     NSApp.activate(ignoringOtherApps: true)
     NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] e in self?.lastDown = e; return e }
     placeLights()
+    naming = page.observe(\.title) { [weak self] p, _ in MainActor.assumeIsolated { if let t = p.title, !t.isEmpty { self?.window.title = t } } }
     page.load(URLRequest(url: URL(string: "kradat://app/")!))
     Updater.shared.clean()
     #if TEST
@@ -155,9 +156,9 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigation
     _ = add("กระดาษ", [std("เกี่ยวกับกระดาษ", #selector(NSApplication.orderFrontStandardAboutPanel(_:))), page("เช็กรุ่นใหม่…", "update"), line(), services, line(),
       std("ซ่อนกระดาษ", #selector(NSApplication.hide(_:)), "h"), std("ซ่อนแอปอื่น", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]), std("แสดงทั้งหมด", #selector(NSApplication.unhideAllApplications(_:))), line(),
       std("ออกจากกระดาษ", #selector(NSApplication.terminate(_:)), "q")])
-    _ = add("ไฟล์", [page("เอกสารใหม่", "doc", "n"), page("ตารางใหม่", "sheet", "n", [.command, .shift]), page("เปิด…", "open", "o"), line(), page("ปิดไฟล์", "close", "w"), page("บันทึก", "save", "s"), page("บันทึกเป็น…", "saveas", "s", [.command, .shift]), line(), page("พิมพ์…", "print", "p")])
+    _ = add("ไฟล์", [page("เอกสารใหม่", "doc", "n"), page("ตารางใหม่", "sheet", "n", [.command, .option]), page("เปิด…", "open", "o"), line(), page("ปิดไฟล์", "close", "w"), page("บันทึก", "save", "s"), page("บันทึกเป็น…", "saveas", "s", [.command, .shift]), line(), page("พิมพ์…", "print", "p")])
     _ = add("แก้ไข", [page("เลิกทำ", "undo", "z"), page("ทำซ้ำ", "redo", "z", [.command, .shift]), line(), std("ตัด", #selector(NSText.cut(_:)), "x"), std("คัดลอก", #selector(NSText.copy(_:)), "c"), std("วาง", #selector(NSText.paste(_:)), "v"), page("เลือกทั้งหมด", "all", "a"), line(), page("ค้นหา…", "find", "f"), page("ค้นหาคำสั่ง…", "palette", "k")])
-    _ = add("มุมมอง", [page("หน้าแรก", "home"), line(), page("ขยาย", "in", "+"), page("ย่อ", "out", "-"), page("ขนาดจริง", "full", "0"), line(), std("เต็มหน้าจอ", #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control])])
+    _ = add("มุมมอง", [page("หน้าแรก", "home"), line(), page("ขยาย", "in"), page("ย่อ", "out"), page("ขนาดจริง", "full"), line(), std("เต็มหน้าจอ", #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control])])
     NSApp.windowsMenu = add("หน้าต่าง", [std("ย่อหน้าต่าง", #selector(NSWindow.performMiniaturize(_:)), "m"), std("ซูม", #selector(NSWindow.performZoom(_:)))])
     let web = std("กระดาษบน GitHub", #selector(site(_:))); web.target = self
     NSApp.helpMenu = add("วิธีใช้", [web])
@@ -166,7 +167,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigation
 }
 
 // Text is typed into the page as it is: no curly quotes in formulas, no corrections, and a held key repeats.
-UserDefaults.standard.register(defaults: ["ApplePressAndHoldEnabled": false])
+UserDefaults.standard.register(defaults: ["ApplePressAndHoldEnabled": false, "NSFullScreenMenuItemEverywhere": false])
 for k in ["WebAutomaticQuoteSubstitutionEnabled", "WebAutomaticDashSubstitutionEnabled", "WebAutomaticTextReplacementEnabled", "WebAutomaticSpellingCorrectionEnabled", "WebContinuousSpellCheckingEnabled", "NSAutomaticPeriodSubstitutionEnabled", "NSAutomaticCapitalizationEnabled"] { UserDefaults.standard.set(false, forKey: k) }
 
 let app = MainActor.assumeIsolated { App() }

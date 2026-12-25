@@ -5,7 +5,7 @@ import { DocEd } from './doc.js';
 import { SheetEd } from './sheet.js';
 import { PdfEd } from './pdf.js';
 import { updates, updateCommands } from './update.js';
-import { MAC, APP, keys, native, revive, macApp } from './mac.js';
+import { MAC, APP, taken, keys, native, revive, macApp } from './mac.js';
 
 const $ = id => document.getElementById(id);
 const TYPES = {
@@ -265,7 +265,7 @@ function wire() {
   addEventListener('keydown', e => {
     if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
     // ⌃K, ⌃F, ⌃O and ⌃P move the caret on a Mac.
-    if (MAC && !e.metaKey) return;
+    if (MAC && !e.metaKey || taken(e)) return;
     const f = { KeyS: () => app.save(app.cur, e.shiftKey), KeyO: () => app.open(), KeyP: () => app.cur && app.print(app.cur), KeyK: palette, KeyF: () => app.cur?.openFind?.(true) }[e.code];
     if (f && !(e.code !== 'KeyK' && document.querySelector('dialog'))) { e.preventDefault(); f(); }
   });

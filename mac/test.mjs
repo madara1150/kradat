@@ -89,7 +89,7 @@ await part('files', async () => {
   await run(() => { kradat.print(kradat.cur); }); await wait(2500); check('printed', existsSync(T + '/printed.pdf') && statSync(T + '/printed.pdf').size > 1000); sh('sips', '-s', 'format', 'png', T + '/printed.pdf', '--out', path.join(out, 'printed.png'));
 });
 await part('sheet', async () => {
-  await key('n', 'cmd', 'shift'); await wait(900); await type('12\r30\r=if(a1>5,"ok","no")\r=bahttext(a1+a2)\r'); eq('formulas typed by hand', await run(() => [1, 2, 3, 4].map(r => JSON.parse(kradat.cur.b.cell(0, r, 1)).text)), ['12', '30', 'ok', 'สี่สิบสองบาทถ้วน']);
+  await key('n', 'cmd', 'alt'); await wait(900); await type('12\r30\r=if(a1>5,"ok","no")\r=bahttext(a1+a2)\r'); eq('formulas typed by hand', await run(() => [1, 2, 3, 4].map(r => JSON.parse(kradat.cur.b.cell(0, r, 1)).text)), ['12', '30', 'ok', 'สี่สิบสองบาทถ้วน']);
   await key('\uF700', 'cmd'); eq('command and up', await run(() => kradat.cur.act), [1, 1]); await key('\uF701', 'cmd', 'shift'); eq('and select', await run(() => kradat.cur.range), [1, 1, 4, 1]);
   await key('c', 'cmd'); await wait(200); eq('copy cells', sh('pbpaste').trim().split('\n').length, 4);
   await run(() => { kradat.cur.sel({ r: 7, c: 3 }); }); await key('v', 'cmd'); await wait(300); eq('paste cells', await run(() => JSON.parse(kradat.cur.b.cell(0, 9, 3)).text), 'ok'); await key('\x7f'); eq('delete clears', await run(() => JSON.parse(kradat.cur.b.cell(0, 9, 3)).text), '');
@@ -107,7 +107,7 @@ await part('pdf', async () => {
 });
 await part('window', async () => {
   await run(() => { localStorage.theme = 'dark'; kradat.show(kradat.eds[0]); }); await key('k', 'cmd'); await wait(300); await type('b'); shot('10-palette'); await key('\x1b'); await wait(200);
-  await run(() => ask('menu', { title: 'เต็มหน้าจอ' })); await wait(3000); shot('11-full-screen'); check('full screen', await run(async () => (await ask('window')).full && 'full' in document.documentElement.dataset)); await run(() => ask('menu', { title: 'เต็มหน้าจอ' })); await wait(3000);
+  await run(() => ask('full')); await wait(3000); shot('11-full-screen'); check('full screen', await run(async () => (await ask('window')).full && 'full' in document.documentElement.dataset)); await run(() => ask('full')); await wait(3000);
   await click('#share'); check('export menu', await run(() => document.querySelectorAll('.pop .mi').length > 1)); await key('\x1b'); shot('12-window');
   log(JSON.stringify(await run(() => ask('window'))));
 });
@@ -133,6 +133,10 @@ await part('update', async () => {
 await part('leaving', async () => {
   await run(() => { kradat.show(kradat.eds[0]); }); sh('osascript', '-e', 'ignoring application responses', '-e', 'quit app "Kradat"', '-e', 'end ignoring'); await wait(700);
   await run(() => { [...document.querySelectorAll('dialog button')].find(b => b.textContent === 'ไม่บันทึก').click(); }).catch(() => {}); check('ends after the answer', await gone());
+});
+await part('disk image in dark mode', async () => {
+  sh('defaults', 'write', '-g', 'AppleInterfaceStyle', 'Dark'); sh('killall', 'Finder'); await wait(3000);
+  sh('open', path.join(root, `dist/test-${OLD}.dmg`)); await wait(5000); shot('17-disk-image-dark');
 });
 for (const d of [os.homedir() + '/Library/Logs/DiagnosticReports']) for (const f of existsSync(d) ? readdirSync(d).filter(f => f.startsWith('Kradat')) : []) { bad++; log('CRASH ' + f + '\n' + readFileSync(path.join(d, f), 'utf8').slice(0, 6000)); }
 for (const f of readdirSync(out).filter(f => f.endsWith('.png'))) sh('sips', '-Z', '1400', path.join(out, f));

@@ -47,6 +47,7 @@ enum Test {
       for m in NSApp.mainMenu!.items { if let s = m.submenu, let i = s.items.firstIndex(where: { $0.title == o["title"] as? String }) { s.performActionForItem(at: i); return true } }
       return false
     case "test.menus": return NSApp.mainMenu!.items.map { ($0.submenu?.title ?? "") + ": " + ($0.submenu?.items.map(\.title).joined(separator: ", ") ?? "") }
+    case "test.full": w.toggleFullScreen(nil)
     case "test.drop": return a.page.performDragOperation(Drop((o["paths"] as? [String] ?? []).map { URL(fileURLWithPath: $0) }, w))
     case "test.panel": return w.attachedSheet.map { "\(type(of: $0))" } ?? ""
     case "test.cancel": if let s = w.attachedSheet { w.endSheet(s, returnCode: .cancel) }

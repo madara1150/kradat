@@ -163,7 +163,6 @@ extension App: WKScriptMessageHandlerWithReply {
         let c = NSColor(srgbRed: CGFloat(n >> 16 & 255) / 255, green: CGFloat(n >> 8 & 255) / 255, blue: CGFloat(n & 255) / 255, alpha: 1)
         window.backgroundColor = c; page.underPageBackgroundColor = c
       }
-      window.title = page.title.flatMap { $0.isEmpty ? nil : $0 } ?? "กระดาษ"
       placeLights()
     case "drag":
       guard let e = lastDown, NSEvent.pressedMouseButtons & 1 == 1 || e.clickCount == 2 else { break }
