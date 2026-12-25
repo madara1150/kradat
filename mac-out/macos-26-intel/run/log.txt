@@ -1,0 +1,79 @@
+macOS 26.7.3 x64 Resolution: 1920 x 1080 (1080p FHD - Full High Definition)
+PASS the disk image opens
+
+PASS its signature is whole after copying
+x86_64 arm64
+
+opened
+start 3985 ms
+["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",true,1360,860,1,true,true]
+{"edited":false,"full":false,"lights":"(13.0, 833.0, 14.0, 14.0)","title":"กระดาษ","dark":"NSAppearanceNameAqua"}
+กระดาษ: เกี่ยวกับกระดาษ, เช็กรุ่นใหม่…, , บริการ, , ซ่อนกระดาษ, ซ่อนแอปอื่น, แสดงทั้งหมด, , ออกจากกระดาษ, Quit and Keep Windows
+ไฟล์: เอกสารใหม่, ตารางใหม่, เปิด…, , ปิดไฟล์, บันทึก, บันทึกเป็น…, , พิมพ์…
+แก้ไข: เลิกทำ, ทำซ้ำ, , ตัด, คัดลอก, วาง, เลือกทั้งหมด, , ค้นหา…, ค้นหาคำสั่ง…, , AutoFill, Start Dictation…, Start Dictation…, Emoji & Symbols, Emoji & Symbols, Emoji & Symbols
+มุมมอง: หน้าแรก, , ขยาย, ย่อ, ขนาดจริง, , Enter Full Screen, Enter Full Screen
+หน้าต่าง: ย่อหน้าต่าง, Minimize All, ซูม, Zoom All, Fill, Center, , Move & Resize, Full Screen Tile, , Remove Window from Set
+วิธีใช้: กระดาษบน GitHub
+PASS no browser menu on the page
+PASS the top bar takes clicks
+PASS typed keys
+PASS a button of the ribbon keeps the caret
+PASS command and left go to the start of the line
+PASS option goes by words, and copy
+PASS paste
+PASS undo
+PASS redo
+PASS option and delete
+PASS undo from the menu bar
+PASS all, and copy from a menu
+PASS paste from a menu keeps bold
+PASS labels
+[180,[["Thonburi",true,true],["Sukhumvit Set",true,true],["Arial",true,true],["Helvetica Neue",true,true],["Times New Roman",true,true]]]
+PASS Thonburi from this Mac
+PASS saved
+PASS name and state
+PASS the window shows unsaved work
+PASS saved over
+PASS a locked file is refused
+PASS command W closes the file
+PASS recent files
+PASS opened from the list
+PASS dropped on the window
+PASS other files stay out of reach
+FAIL files: no answer from the page
+FAIL formulas typed by hand [["","","",""],["12","30","ok","สี่สิบสองบาทถ้วน"]]
+FAIL command and up stops at the first filled cell [[1,1],[4,1]]
+PASS command and up
+FAIL and select [[1,1,1,1],[1,1,4,1]]
+FAIL copy cells [1,4]
+FAIL paste cells ["","ok"]
+PASS delete clears
+FAIL right click 
+FAIL control and click 
+PASS saved
+PASS exported
+PASS opened
+PASS pinch
+PASS a picture is picked
+FAIL full screen 
+FAIL export menu 
+{"edited":false,"dark":"NSAppearanceNameDarkAqua","lights":"(13.0, 833.0, 14.0, 14.0)","full":false,"title":"รายงาน ๑ – กระดาษ"}
+PASS quits at once without unsaved work
+opened
+PASS a file from Finder starts the program
+PASS and another one
+PASS asks about unsaved work
+PASS cancel stays
+PASS sees the new version
+while loading: กำลังอัปเดตเป็นรุ่น 9.9.9 | กำลังติดตั้ง หน้าต่างนี้จะเปิดใหม่เอง | หน้าต่างนี้จะเปิดใหม่เมื่อเสร็จ งานที่ยังไม่ได้บันทึกจะเก็บไว้ให้กู้คืนที่หน้าแรก | ดูว่ามีอะไรใหม่ | ยกเลิก
+open said: 
+
+PASS the new version runs, no more button
+PASS says so
+PASS unsaved work can be recovered
+PASS recent files are still there
+PASS one program, no disk left
+PASS downloads are removed
+PASS its signature is whole
+PASS ends after the answer
+END, 10 bad
