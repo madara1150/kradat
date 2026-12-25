@@ -5,9 +5,9 @@ PASS its signature is whole after copying
 x86_64 arm64
 
 opened
-start 5705 ms
+start 6208 ms
 ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",true,1360,860,1,true,true]
-{"title":"กระดาษ","edited":false,"dark":"NSAppearanceNameAqua","lights":"(13.0, 832.0, 14.0, 16.0)","full":false}
+{"edited":false,"lights":"(13.0, 832.0, 14.0, 16.0)","title":"กระดาษ","full":false,"dark":"NSAppearanceNameAqua"}
 กระดาษ: เกี่ยวกับกระดาษ, เช็กรุ่นใหม่…, , บริการ, , ซ่อนกระดาษ, ซ่อนแอปอื่น, แสดงทั้งหมด, , ออกจากกระดาษ
 ไฟล์: เอกสารใหม่, ตารางใหม่, เปิด…, , ปิดไฟล์, บันทึก, บันทึกเป็น…, , พิมพ์…
 แก้ไข: เลิกทำ, ทำซ้ำ, , ตัด, คัดลอก, วาง, เลือกทั้งหมด, , ค้นหา…, ค้นหาคำสั่ง…, , AutoFill, Start Dictation…, Start Dictation…, Emoji & Symbols, Emoji & Symbols, Emoji & Symbols
@@ -59,7 +59,7 @@ PASS pinch
 PASS a picture is picked
 PASS full screen
 PASS export menu
-{"edited":true,"dark":"NSAppearanceNameDarkAqua","lights":"(13.0, 832.0, 14.0, 16.0)","title":"รายงาน ๑ – กระดาษ","full":false}
+{"title":"รายงาน ๑ – กระดาษ","full":false,"lights":"(13.0, 832.0, 14.0, 16.0)","edited":true,"dark":"NSAppearanceNameDarkAqua"}
 PASS quits at once without unsaved work
 opened
 PASS a file from Finder starts the program
@@ -68,6 +68,7 @@ PASS asks about unsaved work
 PASS cancel stays
 PASS sees the new version
 while loading: กำลังอัปเดตเป็นรุ่น 9.9.9 | กำลังติดตั้ง หน้าต่างนี้จะเปิดใหม่เอง | หน้าต่างนี้จะเปิดใหม่เมื่อเสร็จ งานที่ยังไม่ได้บันทึกจะเก็บไว้ให้กู้คืนที่หน้าแรก | ดูว่ามีอะไรใหม่ | ยกเลิก
+open said: 
 
 PASS the new version runs, no more button
 PASS says so
