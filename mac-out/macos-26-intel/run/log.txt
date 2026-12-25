@@ -5,9 +5,9 @@ PASS its signature is whole after copying
 x86_64 arm64
 
 opened
-start 3985 ms
+start 8295 ms
 ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",true,1360,860,1,true,true]
-{"edited":false,"full":false,"lights":"(13.0, 833.0, 14.0, 14.0)","title":"กระดาษ","dark":"NSAppearanceNameAqua"}
+{"dark":"NSAppearanceNameAqua","title":"กระดาษ","full":false,"lights":"(13.0, 833.0, 14.0, 14.0)","edited":false}
 กระดาษ: เกี่ยวกับกระดาษ, เช็กรุ่นใหม่…, , บริการ, , ซ่อนกระดาษ, ซ่อนแอปอื่น, แสดงทั้งหมด, , ออกจากกระดาษ, Quit and Keep Windows
 ไฟล์: เอกสารใหม่, ตารางใหม่, เปิด…, , ปิดไฟล์, บันทึก, บันทึกเป็น…, , พิมพ์…
 แก้ไข: เลิกทำ, ทำซ้ำ, , ตัด, คัดลอก, วาง, เลือกทั้งหมด, , ค้นหา…, ค้นหาคำสั่ง…, , AutoFill, Start Dictation…, Start Dictation…, Emoji & Symbols, Emoji & Symbols, Emoji & Symbols
@@ -40,24 +40,30 @@ PASS recent files
 PASS opened from the list
 PASS dropped on the window
 PASS other files stay out of reach
-FAIL files: no answer from the page
-FAIL formulas typed by hand [["","","",""],["12","30","ok","สี่สิบสองบาทถ้วน"]]
-FAIL command and up stops at the first filled cell [[1,1],[4,1]]
+the open panel after 90192 ms
+FAIL the open panel 
+PASS the open panel closes
+the save panel after 90110 ms
+FAIL the save panel 
+PASS the save panel closes
+PASS printed
+PASS formulas typed by hand
+PASS command and up stops at the first filled cell
 PASS command and up
-FAIL and select [[1,1,1,1],[1,1,4,1]]
-FAIL copy cells [1,4]
-FAIL paste cells ["","ok"]
+PASS and select
+PASS copy cells
+PASS paste cells
 PASS delete clears
-FAIL right click 
-FAIL control and click 
+PASS right click
+PASS control and click
 PASS saved
 PASS exported
 PASS opened
 PASS pinch
 PASS a picture is picked
-FAIL full screen 
-FAIL export menu 
-{"edited":false,"dark":"NSAppearanceNameDarkAqua","lights":"(13.0, 833.0, 14.0, 14.0)","full":false,"title":"รายงาน ๑ – กระดาษ"}
+PASS full screen
+PASS export menu
+{"dark":"NSAppearanceNameDarkAqua","edited":true,"lights":"(13.0, 833.0, 14.0, 14.0)","title":"รายงาน ๑ – กระดาษ","full":false}
 PASS quits at once without unsaved work
 opened
 PASS a file from Finder starts the program
@@ -76,4 +82,4 @@ PASS one program, no disk left
 PASS downloads are removed
 PASS its signature is whole
 PASS ends after the answer
-END, 10 bad
+END, 2 bad
