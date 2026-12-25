@@ -5,9 +5,9 @@ PASS its signature is whole after copying
 x86_64 arm64
 
 opened
-start 6174 ms
+start 6949 ms
 ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",true,1024,674,1,true,true]
-{"lights":"(13.0, 647.0, 14.0, 14.0)","full":false,"dark":"NSAppearanceNameAqua","edited":false,"title":"กระดาษ"}
+{"title":"กระดาษ","full":false,"dark":"NSAppearanceNameAqua","lights":"(13.0, 647.0, 14.0, 14.0)","edited":false}
 กระดาษ: เกี่ยวกับกระดาษ, เช็กรุ่นใหม่…, , บริการ, , ซ่อนกระดาษ, ซ่อนแอปอื่น, แสดงทั้งหมด, , ออกจากกระดาษ, Quit and Keep Windows
 ไฟล์: เอกสารใหม่, ตารางใหม่, เปิด…, , ปิดไฟล์, บันทึก, บันทึกเป็น…, , พิมพ์…
 แก้ไข: เลิกทำ, ทำซ้ำ, , ตัด, คัดลอก, วาง, เลือกทั้งหมด, , ค้นหา…, ค้นหาคำสั่ง…, , AutoFill, Start Dictation…, Start Dictation…, Emoji & Symbols, Emoji & Symbols, Emoji & Symbols
@@ -40,8 +40,12 @@ PASS recent files
 PASS opened from the list
 PASS dropped on the window
 PASS other files stay out of reach
+the open panel after 1251 ms
 PASS the open panel
+PASS the open panel closes
+the save panel after 58 ms
 PASS the save panel
+PASS the save panel closes
 PASS printed
 PASS formulas typed by hand
 PASS command and up stops at the first filled cell
@@ -59,7 +63,7 @@ PASS pinch
 PASS a picture is picked
 PASS full screen
 PASS export menu
-{"title":"รายงาน ๑ – กระดาษ","dark":"NSAppearanceNameDarkAqua","edited":true,"full":false,"lights":"(13.0, 650.0, 14.0, 14.0)"}
+{"title":"รายงาน ๑ – กระดาษ","edited":true,"full":false,"dark":"NSAppearanceNameDarkAqua","lights":"(13.0, 650.0, 14.0, 14.0)"}
 PASS quits at once without unsaved work
 opened
 PASS a file from Finder starts the program
@@ -68,6 +72,14 @@ PASS asks about unsaved work
 PASS cancel stays
 PASS sees the new version
 while loading: กำลังอัปเดตเป็นรุ่น 9.9.9 | กำลังติดตั้ง หน้าต่างนี้จะเปิดใหม่เอง | หน้าต่างนี้จะเปิดใหม่เมื่อเสร็จ งานที่ยังไม่ได้บันทึกจะเก็บไว้ให้กู้คืนที่หน้าแรก | ดูว่ามีอะไรใหม่ | ยกเลิก
-FAIL update: no answer from the page
-FAIL leaving: no answer from the page
-END, 2 bad
+open said: 
+
+PASS the new version runs, no more button
+PASS says so
+PASS unsaved work can be recovered
+PASS recent files are still there
+PASS one program, no disk left
+PASS downloads are removed
+PASS its signature is whole
+PASS ends after the answer
+END, all good
