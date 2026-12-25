@@ -106,9 +106,13 @@ final class Updater: @unchecked Sendable {
         throw Trouble(text: "macOS ไม่ยอมให้เปลี่ยนตัวโปรแกรม โหลดรุ่นใหม่จากหน้าดาวน์โหลดแล้วลากไปวางทับในโฟลเดอร์แอปพลิเคชัน (Applications) แทน โปรแกรมรุ่นเดิมยังใช้ได้")
       }
       gate.lock(); state = "running"; gate.unlock()
-      // Wait until this program has ended, then open the new one.
+      // Wait until this program has ended, then open the new one. macOS may still be clearing away the old one and refuse at first.
       let p = Process(); p.executableURL = URL(fileURLWithPath: "/bin/sh")
-      p.arguments = ["-c", "while /bin/kill -0 \"$0\" 2>/dev/null; do /bin/sleep 0.1; done; exec /usr/bin/open \"$1\" --args --updated", String(ProcessInfo.processInfo.processIdentifier), me.path]
+      p.arguments = ["-c", "while /bin/kill -0 \"$0\" 2>/dev/null; do /bin/sleep 0.1; done; for i in 1 2 3 4 5 6 7 8 9 10; do /bin/sleep 0.5; /usr/bin/pgrep -qxU \"$2\" Kradat && exit; /usr/bin/open \"$1\" --args --updated; /bin/sleep 1; done", String(ProcessInfo.processInfo.processIdentifier), me.path, String(getuid())]
+      #if TEST
+      fm.createFile(atPath: "/tmp/kradat-test/open.txt", contents: nil)
+      p.standardOutput = FileHandle(forWritingAtPath: "/tmp/kradat-test/open.txt"); p.standardError = p.standardOutput
+      #endif
       try p.run()
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { MainActor.assumeIsolated { app.sure = true; NSApp.terminate(nil) } }
     } catch { fail(error.localizedDescription) }

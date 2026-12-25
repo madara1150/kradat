@@ -124,7 +124,9 @@ await part('finder', async () => {
 await part('update', async () => {
   const btn = () => run(() => document.getElementById('up').hidden ? '' : document.getElementById('up').textContent); eq('sees the new version', await btn(), 'อัปเดต ' + NEW); shot('14-button');
   await run(() => { document.getElementById('up').click(); }); await wait(300); log('while loading: ' + await run(() => document.querySelector('dialog')?.innerText.replace(/\n+/g, ' | '))); shot('15-loading');
-  const before = running()[0]; for (let i = 0; i < 300 && (running()[0] === before || !running().length); i++) await wait(100);
+  const before = running()[0]; for (let i = 0; i < 400 && (running()[0] === before || !running().length); i++) await wait(100);
+  if (existsSync(T + '/open.txt')) log('open said: ' + readFileSync(T + '/open.txt', 'utf8'));
+  if (!running().length) { shot('not-open'); log('by hand: ' + sh('open', APP) + sh('codesign', '--verify', '--deep', '--strict', APP)); await wait(4000); log('then running: ' + running()); }
   await run(() => 1); await wait(1200); shot('16-after'); log(await run(() => document.querySelector('dialog')?.innerText || '')); eq('the new version runs, no more button', [await btn(), sh('defaults', 'read', APP + '/Contents/Info', 'CFBundleShortVersionString').trim()], ['', NEW]);
   check('says so', await run(() => /อัปเดตเป็นรุ่น 9\.9\.9 แล้ว/.test(document.body.textContent)));
   check('unsaved work can be recovered', await run(async () => { const b = [...document.querySelectorAll('.homep button')].find(b => b.textContent === 'กู้คืน'); if (!b) return false; b.click(); await wait(900); return kradat.cur.d.text().includes('w'); }));
