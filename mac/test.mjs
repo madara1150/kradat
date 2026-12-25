@@ -20,7 +20,7 @@ const shot = n => sh('screencapture', '-x', path.join(out, n + '.png'));
 async function run(f, arg) {
   rmSync(T + '/out.json', { force: true });
   writeFileSync(T + '/in.tmp', `const ask = (what, o = {}) => webkit.messageHandlers.kradat.postMessage({ what: 'test.' + what, ...o }), wait = t => new Promise(r => setTimeout(r, t)); return JSON.stringify(await (${f})(${JSON.stringify(arg)})) ?? 'null'`); renameSync(T + '/in.tmp', T + '/in.js');
-  for (let i = 0; i < 600; i++) { await wait(50); if (existsSync(T + '/out.json')) { const o = JSON.parse(readFileSync(T + '/out.json', 'utf8')); if (o.error) throw Error(o.error); return JSON.parse(o.value); } }
+  for (let i = 0; i < 2400; i++) { await wait(50); if (existsSync(T + '/out.json')) { const o = JSON.parse(readFileSync(T + '/out.json', 'utf8')); if (o.error) throw Error(o.error); return JSON.parse(o.value); } }
   throw Error('no answer from the page');
 }
 const pick = (...v) => writeFileSync(T + '/pick.json', JSON.stringify(v));
@@ -29,6 +29,11 @@ const key = async (chars, ...mods) => { await run((o) => ask('key', o), { chars,
 const type = async s => { for (const c of s) await key(c, ...(/["()]/.test(c) ? ['shift'] : [])); };
 const click = async (sel, o = {}) => { const p = await run(s => { const e = [...document.querySelectorAll(s)].find(e => e.offsetWidth); if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, sel); if (!p) throw Error('nothing to click: ' + sel); await run(o => ask('click', o), { x: p[0] + (o.dx || 0), y: p[1] + (o.dy || 0), count: 1, ...o }); await wait(150); };
 const part = async (name, f) => { try { await f(); } catch (e) { bad++; log(`FAIL ${name}: ${e.message}`); shot('error-' + name.replaceAll(' ', '-')); } };
+/** Waits for a file panel: the first one can take the system long on a Mac that has just started. */
+const panel = async (name, picture) => {
+  const t = Date.now(); let k = ''; while (!/Panel/.test(k = await run(() => ask('panel')) || '') && Date.now() - t < 90000) await wait(300);
+  log(`${name} after ${Date.now() - t} ms`); check(name, /Panel/.test(k), k); await wait(1500); shot(picture); await run(() => ask('cancel')); await wait(700); check(name + ' closes', !/Panel/.test(await run(() => ask('panel')) || ''));
+};
 const running = () => sh('pgrep', '-x', 'Kradat').trim().split('\n').filter(s => /^\d+$/.test(s));
 const gone = async () => { for (let i = 0; i < 100 && running().length; i++) await wait(100); return !running().length; };
 const start = async (...files) => { log(sh('open', '-a', APP, ...files) || 'opened'); for (let i = 0; i < 100 && !running().length; i++) await wait(100); await run(() => 1); await wait(800); };
@@ -86,8 +91,8 @@ await part('files', async () => {
   eq('recent files', await run(() => document.querySelector('.homep .rec span')?.textContent), 'รายงาน ๑.docx'); await click('.homep .rec'); await wait(800); check('opened from the list', await run(() => kradat.cur?.d.text().includes('zz')));
   eq('dropped on the window', await run(async p => { const r = await ask('drop', { paths: [p] }); await wait(600); return [r, kradat.eds.length]; }, f), [true, 1]);
   check('other files stay out of reach', await run(async () => (await fetch('/native/file?path=/etc/hosts')).status === 403 && (await fetch('/native/file?path=/etc/hosts', { method: 'POST', body: new Uint8Array(1), headers: { 'X-Size': '1' } })).status === 403 && (await fetch('/update')).status === 403));
-  await run(() => { kradat.open(); }); await wait(1500); shot('05-open-panel'); check('the open panel', /Panel/.test(await run(() => ask('panel')))); await run(() => ask('cancel')); await wait(500);
-  await key('s', 'cmd', 'shift'); await wait(1500); shot('06-save-panel'); check('the save panel', /Panel/.test(await run(() => ask('panel')))); await run(() => ask('cancel')); await wait(500);
+  await run(() => { kradat.open(); }); await panel('the open panel', '05-open-panel');
+  await key('s', 'cmd', 'shift'); await panel('the save panel', '06-save-panel');
   await run(() => { kradat.print(kradat.cur); }); await wait(2500); check('printed', existsSync(T + '/printed.pdf') && statSync(T + '/printed.pdf').size > 1000); sh('sips', '-s', 'format', 'png', T + '/printed.pdf', '--out', path.join(out, 'printed.png'));
 });
 await part('sheet', async () => {
