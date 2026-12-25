@@ -3,7 +3,7 @@ import AppKit
 import UniformTypeIdentifiers
 import WebKit
 
-let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
+let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
 let kinds = ["docx", "xlsx", "pdf", "csv", "txt"]
 
 struct Trouble: LocalizedError { let text: String; var errorDescription: String? { text } }
@@ -38,7 +38,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigation
     c.setURLSchemeHandler(site, forURLScheme: "kradat")
     c.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "kradat")
     if CommandLine.arguments.contains("--updated") {
-      c.userContentController.addUserScript(WKUserScript(source: "if (!sessionStorage.told) { sessionStorage.told = 1; sessionStorage.updated = '\(version)'; }", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+      c.userContentController.addUserScript(WKUserScript(source: "if (!sessionStorage.told) { sessionStorage.told = 1; sessionStorage.updated = '\(appVersion)'; }", injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }
     page = Page(frame: .zero, configuration: c)
     page.navigationDelegate = self

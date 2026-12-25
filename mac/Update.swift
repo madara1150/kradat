@@ -26,7 +26,7 @@ final class Updater: @unchecked Sendable {
     gate.lock(); let busy = !["idle", "failed"].contains(state), age = Date().timeIntervalSince(asked), every: Double = now ? 60 : answered ? 3 * 3600 : 20 * 60; gate.unlock()
     if !busy, age < 0 || age > every { ask() }
     gate.lock(); defer { gate.unlock() }
-    let o: [String: Any] = ["now": version, "next": next ?? NSNull(), "known": answered, "size": size, "done": state == "loading" ? task?.countOfBytesReceived ?? 0 : size, "state": state, "error": why ?? NSNull()]
+    let o: [String: Any] = ["now": appVersion, "next": next ?? NSNull(), "known": answered, "size": size, "done": state == "loading" ? task?.countOfBytesReceived ?? 0 : size, "state": state, "error": why ?? NSNull()]
     return (try? JSONSerialization.data(withJSONObject: o)) ?? Data()
   }
 
@@ -38,7 +38,7 @@ final class Updater: @unchecked Sendable {
     guard let got, let j = try? JSONSerialization.jsonObject(with: got) as? [String: Any] else { return } // offline, or an answer of another shape: try again later
     gate.lock(); defer { gate.unlock() }
     answered = true; next = nil
-    guard let tag = j["tag_name"] as? String, tag.range(of: #"^v\d{1,5}\.\d{1,5}\.\d{1,5}$"#, options: .regularExpression) != nil, String(tag.dropFirst()).compare(version, options: .numeric) == .orderedDescending else { return }
+    guard let tag = j["tag_name"] as? String, tag.range(of: #"^v\d{1,5}\.\d{1,5}\.\d{1,5}$"#, options: .regularExpression) != nil, String(tag.dropFirst()).compare(appVersion, options: .numeric) == .orderedDescending else { return }
     for a in j["assets"] as? [[String: Any]] ?? [] where a["name"] as? String == image {
       guard let d = a["digest"] as? String, d.range(of: "^sha256:[0-9a-f]{64}$", options: .regularExpression) != nil, let n = a["size"] as? NSNumber else { continue }
       hash = String(d.dropFirst(7)); size = n.int64Value; next = String(tag.dropFirst())
