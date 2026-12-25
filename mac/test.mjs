@@ -31,7 +31,7 @@ const click = async (sel, o = {}) => { const p = await run(s => { const e = [...
 const part = async (name, f) => { try { await f(); } catch (e) { bad++; log(`FAIL ${name}: ${e.message}`); shot('error-' + name.replaceAll(' ', '-')); } };
 /** Waits for a file panel: the first one can take the system long on a Mac that has just started. */
 const panel = async (name, picture) => {
-  const t = Date.now(); let k = ''; while (!/Panel/.test(k = await run(() => ask('panel')) || '') && Date.now() - t < 90000) await wait(300);
+  const t = Date.now(); let k = '', seen = false; while (!/Panel/.test(k = await run(() => ask('panel')) || '') && Date.now() - t < 60000) { await wait(300); if (!seen && Date.now() - t > 10000) { seen = true; log('waiting for:\n' + sh('sample', 'Kradat', '1').split('\n').filter(l => /^ {4}[ +!:|]*\d+ /.test(l)).slice(0, 60).join('\n')); } }
   log(`${name} after ${Date.now() - t} ms`); check(name, /Panel/.test(k), k); await wait(1500); shot(picture); await run(() => ask('cancel')); await wait(700); check(name + ' closes', !/Panel/.test(await run(() => ask('panel')) || ''));
 };
 const running = () => sh('pgrep', '-x', 'Kradat').trim().split('\n').filter(s => /^\d+$/.test(s));
@@ -54,6 +54,19 @@ await part('install', async () => {
   log(sh('ditto', `/Volumes/${vol}/Kradat.app`, APP)); sh('hdiutil', 'detach', '-force', '/Volumes/' + vol);
   eq('its signature is whole after copying', sh('codesign', '--verify', '--deep', '--strict', APP), '');
   log(sh('codesign', '-dv', APP) + sh('lipo', '-archs', APP + '/Contents/MacOS/Kradat'));
+});
+/** The same panel in a program that has nothing else: tells a slow Mac from a fault of ours. */
+await part('a panel of an empty program', async () => {
+  writeFileSync(T + '/panel.swift', `import AppKit
+let a = NSApplication.shared; a.setActivationPolicy(.regular)
+let w = NSWindow(contentRect: NSRect(x: 200, y: 200, width: 700, height: 500), styleMask: [.titled], backing: .buffered, defer: false); w.makeKeyAndOrderFront(nil); a.activate(ignoringOtherApps: true)
+let t = Date()
+func end(_ s: String) { print(s, Int(Date().timeIntervalSince(t) * 1000), "ms"); exit(0) }
+DispatchQueue.main.asyncAfter(deadline: .now() + 1) { NSOpenPanel().beginSheetModal(for: w) { _ in end("closed by itself after") } }
+Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in if w.attachedSheet != nil { end("up after") } else if Date().timeIntervalSince(t) > 60 { end("NOT up after") } }
+a.run()
+`);
+  log('empty program: ' + sh('xcrun', 'swiftc', T + '/panel.swift', '-o', T + '/panel') + sh(T + '/panel'));
 });
 await part('start', async () => {
   const t = Date.now(); await start(); log(`start ${Date.now() - t} ms`); shot('02-home');
