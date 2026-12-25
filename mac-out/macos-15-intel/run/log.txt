@@ -5,9 +5,9 @@ PASS its signature is whole after copying
 x86_64 arm64
 
 opened
-start 6208 ms
+start 3040 ms
 ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",true,1360,860,1,true,true]
-{"edited":false,"lights":"(13.0, 832.0, 14.0, 16.0)","title":"กระดาษ","full":false,"dark":"NSAppearanceNameAqua"}
+{"full":false,"dark":"NSAppearanceNameAqua","lights":"(13.0, 832.0, 14.0, 16.0)","edited":false,"title":"กระดาษ"}
 กระดาษ: เกี่ยวกับกระดาษ, เช็กรุ่นใหม่…, , บริการ, , ซ่อนกระดาษ, ซ่อนแอปอื่น, แสดงทั้งหมด, , ออกจากกระดาษ
 ไฟล์: เอกสารใหม่, ตารางใหม่, เปิด…, , ปิดไฟล์, บันทึก, บันทึกเป็น…, , พิมพ์…
 แก้ไข: เลิกทำ, ทำซ้ำ, , ตัด, คัดลอก, วาง, เลือกทั้งหมด, , ค้นหา…, ค้นหาคำสั่ง…, , AutoFill, Start Dictation…, Start Dictation…, Emoji & Symbols, Emoji & Symbols, Emoji & Symbols
@@ -59,7 +59,7 @@ PASS pinch
 PASS a picture is picked
 PASS full screen
 PASS export menu
-{"title":"รายงาน ๑ – กระดาษ","full":false,"lights":"(13.0, 832.0, 14.0, 16.0)","edited":true,"dark":"NSAppearanceNameDarkAqua"}
+{"edited":true,"title":"รายงาน ๑ – กระดาษ","dark":"NSAppearanceNameDarkAqua","full":false,"lights":"(13.0, 832.0, 14.0, 16.0)"}
 PASS quits at once without unsaved work
 opened
 PASS a file from Finder starts the program
