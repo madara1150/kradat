@@ -1,18 +1,20 @@
 macOS 15.8.3 arm64 
 PASS the disk image opens
 
+PASS its signature is whole after copying
 x86_64 arm64
 
 opened
-start 4067 ms
+start 3576 ms
 ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",true,1024,681,1,true,true]
-{"edited":false,"full":false,"title":"กระดาษ","dark":"NSAppearanceNameAqua","lights":"(13.0, 653.0, 14.0, 16.0)"}
+{"title":"กระดาษ","edited":false,"dark":"NSAppearanceNameAqua","lights":"(13.0, 653.0, 14.0, 16.0)","full":false}
 กระดาษ: เกี่ยวกับกระดาษ, เช็กรุ่นใหม่…, , บริการ, , ซ่อนกระดาษ, ซ่อนแอปอื่น, แสดงทั้งหมด, , ออกจากกระดาษ
 ไฟล์: เอกสารใหม่, ตารางใหม่, เปิด…, , ปิดไฟล์, บันทึก, บันทึกเป็น…, , พิมพ์…
 แก้ไข: เลิกทำ, ทำซ้ำ, , ตัด, คัดลอก, วาง, เลือกทั้งหมด, , ค้นหา…, ค้นหาคำสั่ง…, , AutoFill, Start Dictation…, Start Dictation…, Emoji & Symbols, Emoji & Symbols, Emoji & Symbols
 มุมมอง: หน้าแรก, , ขยาย, ย่อ, ขนาดจริง, , เต็มหน้าจอ, เต็มหน้าจอ
 หน้าต่าง: ย่อหน้าต่าง, ซูม
 วิธีใช้: กระดาษบน GitHub
+PASS no browser menu on the page
 PASS the top bar takes clicks
 PASS typed keys
 PASS a button of the ribbon keeps the caret
@@ -29,7 +31,7 @@ PASS labels
 [180,[["Thonburi",true,true],["Sukhumvit Set",true,true],["Arial",true,true],["Helvetica Neue",true,true],["Times New Roman",true,true]]]
 PASS Thonburi from this Mac
 PASS saved
-FAIL name and state [["รายงาน ๑",false,"เอกสารใหม่ – กระดาษ",false],["รายงาน ๑",false,"รายงาน ๑ – กระดาษ",false]]
+PASS name and state
 PASS the window shows unsaved work
 PASS saved over
 PASS a locked file is refused
@@ -41,18 +43,39 @@ PASS other files stay out of reach
 PASS the open panel
 PASS the save panel
 PASS printed
-FAIL sheet: TypeError: kradat.cur.b.cell is not a function. (In 'kradat.cur.b.cell(0, r, 1)', 'kradat.cur.b.cell' is undefined)
+PASS formulas typed by hand
+PASS command and up stops at the first filled cell
+PASS command and up
+PASS and select
+PASS copy cells
+PASS paste cells
+PASS delete clears
+PASS right click
+PASS control and click
+PASS saved
 PASS exported
 PASS opened
 PASS pinch
 PASS a picture is picked
 PASS full screen
 PASS export menu
-{"title":"รายงาน ๑ – กระดาษ","edited":true,"dark":"NSAppearanceNameDarkAqua","lights":"(13.0, 656.0, 14.0, 16.0)","full":false}
+{"dark":"NSAppearanceNameDarkAqua","title":"รายงาน ๑ – กระดาษ","edited":true,"lights":"(13.0, 656.0, 14.0, 16.0)","full":false}
 PASS quits at once without unsaved work
-FAILED The file /Users/runner/Documents/ยอดขาย.xlsx does not exist.
+opened
+PASS a file from Finder starts the program
+PASS and another one
+PASS asks about unsaved work
+PASS cancel stays
+PASS sees the new version
+while loading: กำลังอัปเดตเป็นรุ่น 9.9.9 | กำลังติดตั้ง หน้าต่างนี้จะเปิดใหม่เอง | หน้าต่างนี้จะเปิดใหม่เมื่อเสร็จ งานที่ยังไม่ได้บันทึกจะเก็บไว้ให้กู้คืนที่หน้าแรก | ดูว่ามีอะไรใหม่ | ยกเลิก
+open said: 
 
-FAIL finder: no answer from the page
-FAIL update: no answer from the page
-FAIL leaving: no answer from the page
-END, 5 bad
+PASS the new version runs, no more button
+PASS says so
+PASS unsaved work can be recovered
+PASS recent files are still there
+PASS one program, no disk left
+PASS downloads are removed
+PASS its signature is whole
+PASS ends after the answer
+END, all good
