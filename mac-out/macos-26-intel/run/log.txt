@@ -4,12 +4,12 @@ PASS the disk image opens
 PASS its signature is whole after copying
 x86_64 arm64
 
-empty program: NOT up after 61444 ms
+empty program: NOT up after 61550 ms
 
 opened
-start 7362 ms
+start 18892 ms
 ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",true,1360,860,1,true,true]
-{"title":"กระดาษ","full":false,"edited":false,"lights":"(13.0, 833.0, 14.0, 14.0)","dark":"NSAppearanceNameAqua"}
+{"full":false,"lights":"(13.0, 833.0, 14.0, 14.0)","edited":false,"title":"กระดาษ","dark":"NSAppearanceNameAqua"}
 กระดาษ: เกี่ยวกับกระดาษ, เช็กรุ่นใหม่…, , บริการ, , ซ่อนกระดาษ, ซ่อนแอปอื่น, แสดงทั้งหมด, , ออกจากกระดาษ
 ไฟล์: เอกสารใหม่, ตารางใหม่, เปิด…, , ปิดไฟล์, บันทึก, บันทึกเป็น…, , พิมพ์…
 แก้ไข: เลิกทำ, ทำซ้ำ, , ตัด, คัดลอก, วาง, เลือกทั้งหมด, , ค้นหา…, ค้นหาคำสั่ง…, , AutoFill, Start Dictation…, Start Dictation…, Emoji & Symbols, Emoji & Symbols, Emoji & Symbols
@@ -59,9 +59,12 @@ PASS exported
 PASS opened
 PASS pinch
 PASS a picture is picked
+full screen true after 61607 ms
 FAIL full screen 
+full screen false after 1645 ms
+PASS and back
 FAIL export menu 
-{"title":"รายงาน ๑ – กระดาษ","edited":true,"lights":"(9.0, 41.0, 14.0, 14.0)","full":true,"dark":"NSAppearanceNameDarkAqua"}
+{"dark":"NSAppearanceNameDarkAqua","edited":true,"lights":"(9.0, 41.0, 14.0, 14.0)","title":"รายงาน ๑ – กระดาษ","full":true}
 PASS quits at once without unsaved work
 opened
 PASS a file from Finder starts the program
@@ -73,11 +76,11 @@ while loading: กำลังอัปเดตเป็นรุ่น 9.9.9 |
 open said: 
 
 PASS the new version runs, no more button
-FAIL says so 
+PASS says so
 PASS unsaved work can be recovered
 PASS recent files are still there
 PASS one program, no disk left
 PASS downloads are removed
 PASS its signature is whole
 PASS ends after the answer
-END, 3 bad
+END, 2 bad
