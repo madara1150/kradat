@@ -1,5 +1,6 @@
 // Spreadsheet editor: a canvas grid over the Rust workbook.
 import { J, fontFor, errText, isReal, localFamilies, openLocalFonts, useLocal } from './core.js';
+import { MAC, cmd, taken, keys } from './mac.js';
 import { h, icon, menu, closePop, toast, dialog, input, clamp } from './ui.js';
 import { findBar } from './find.js';
 import { MAXR, MAXC, colName, colNum, ref, TH, FORMATS, FN, FN_ORDER, CHARTS } from './sheetdata.js';
@@ -28,7 +29,7 @@ export class SheetEd {
     this.ref = input('', { 'aria-label': 'ตำแหน่งช่อง' }); this.ref.classList.add('ref');
     this.fx = input('', { 'aria-label': 'เนื้อหาหรือสูตร', spellcheck: false }); this.fx.classList.add('val');
     this.shs = h('div.shs', { role: 'tablist', 'aria-label': 'แผ่นงาน' });
-    this.top = h('div', {}, this.info.lost.length > 0 && h('div.note', { role: 'note', style: 'margin-bottom:8px' }, `ไฟล์นี้มี${this.info.lost.join(' ')} ที่โปรแกรมนี้ยังเก็บไว้ไม่ได้ เมื่อบันทึกจะให้บันทึกเป็นสำเนา ไฟล์เดิมไม่เปลี่ยน`), h('div.fx', { hidden: !this.fxbar }, this.ref, h('button.ib', { type: 'button', title: 'แทรกฟังก์ชัน (Shift+F3)', 'aria-label': 'แทรกฟังก์ชัน', onpointerdown: e => e.preventDefault(), onclick: () => this.fnBox() }, icon('formula')), this.fx));
+    this.top = h('div', {}, this.info.lost.length > 0 && h('div.note', { role: 'note', style: 'margin-bottom:8px' }, `ไฟล์นี้มี${this.info.lost.join(' ')} ที่โปรแกรมนี้ยังเก็บไว้ไม่ได้ เมื่อบันทึกจะให้บันทึกเป็นสำเนา ไฟล์เดิมไม่เปลี่ยน`), h('div.fx', { hidden: !this.fxbar }, this.ref, h('button.ib', { type: 'button', title: keys('แทรกฟังก์ชัน (Shift+F3)'), 'aria-label': 'แทรกฟังก์ชัน', onpointerdown: e => e.preventDefault(), onclick: () => this.fnBox() }, icon('formula')), this.fx));
     this.el = h('div.ed.xl', { style: 'grid-template-columns:1fr' }, h('div.mid', {}, this.top, this.host, this.shs));
     this.load(); this.events();
   }
@@ -407,7 +408,7 @@ export class SheetEd {
       if (edge && !e.button) return this.resize(e, p, edge);
       if (e.button === 2) { const R = this.range; if (!(p.row || p.r >= R[0] && p.r <= R[2]) || !(p.col || p.c >= R[1] && p.c <= R[3])) this.sel(p); return; }
       if (e.button || p.x < this.GL || p.y < this.GT) return;
-      if (e.ctrlKey && !p.col && !p.row && this.openLink(...(this.merge(p.r, p.c) || [p.r, p.c]).slice(0, 2))) return;
+      if (cmd(e) && !p.col && !p.row && this.openLink(...(this.merge(p.r, p.c) || [p.r, p.c]).slice(0, 2))) return;
       if (this.onFill(p)) return this.fill(e);
       this.sel(p, e.shiftKey);
       const mode = p.col ? 'col' : p.row ? 'row' : '';
@@ -478,6 +479,7 @@ export class SheetEd {
   }
   key(e, src) {
     const c = e.ctrlKey || e.metaKey, s = e.shiftKey, k = e.key, ed = this.ed;
+    if (taken(e)) return;
     const done = () => { e.preventDefault(); e.stopPropagation(); };
     if (this.sug && (k === 'Tab' || k === 'ArrowDown' || k === 'ArrowUp' || k === 'Escape')) {
       done(); const it = [...this.sug.children], i = it.findIndex(x => x.classList.contains('cur'));
@@ -517,7 +519,7 @@ export class SheetEd {
     if (k === 'F5') { done(); return void this.goBox(); }
     if (k === 'F11' && s) { done(); return this.addSheet(); }
     if (k === ' ' && s && !c) { done(); const R = this.range; this.a = [R[0], 1]; this.z = [R[2], MAXC]; this.draw(); this.bar(); return this.status(); }
-    if (k === 'Delete') { done(); return this.do('clear', null, this.tight()); }
+    if (k === 'Delete' || MAC && k === 'Backspace') { done(); return this.do('clear', null, this.tight()); }
     if (k === 'Backspace') { done(); this.begin(''); return; }
     if (c && !e.altKey) {
       const T = () => this.tight(), full = () => this.range[3] === MAXC, tall = () => this.range[2] === MAXR, fmt = f => () => this.st('num_fmt', f), box = () => { const [r, x] = this.act; menu(this.screen(this.x(x), this.y(r) + this.oy[r + 1] - this.oy[r]), this.rowItems()); };

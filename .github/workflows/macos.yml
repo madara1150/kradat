@@ -1,0 +1,42 @@
+# Builds the Mac program and uses it on real Macs of GitHub. Runs for the branch "macos" and by hand.
+# What it saw (log and pictures) is put on that branch under mac-out/.
+name: macOS
+on:
+  push:
+    branches: [macos]
+    paths-ignore: ['mac-out/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build
+        run: |
+          mkdir -p seen
+          python3 -m venv ~/dmg && ~/dmg/bin/pip install -q --require-hashes --only-binary :all: -r mac/requirements.txt
+          export PYTHON=~/dmg/bin/python
+          { node mac/build.mjs --test 1.0.9 && node mac/build.mjs --test 9.9.9; } 2>&1 | tee seen/build.txt
+          exit ${PIPESTATUS[0]}
+      - name: Use it
+        run: node mac/test.mjs seen/run
+      - name: Keep what it saw
+        if: always() && github.ref == 'refs/heads/macos'
+        run: |
+          git config user.name github-actions; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          for i in 1 2 3 4 5; do
+            git fetch -q origin macos && git checkout -q -f -B out origin/macos
+            rm -rf "mac-out/${{ matrix.os }}"; mkdir -p "mac-out/${{ matrix.os }}"; cp -R seen/. "mac-out/${{ matrix.os }}/"
+            git add -f mac-out && git commit -q -m "Mac test pictures (${{ matrix.os }}) [skip ci]" && git push -q origin out:macos && break
+            sleep 3
+          done

@@ -5,6 +5,7 @@ import { DocEd } from './doc.js';
 import { SheetEd } from './sheet.js';
 import { PdfEd } from './pdf.js';
 import { updates, updateCommands } from './update.js';
+import { MAC, APP, keys, native, revive, macApp } from './mac.js';
 
 const $ = id => document.getElementById(id);
 const TYPES = {
@@ -22,7 +23,7 @@ const db = new Promise((ok, no) => {
   r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
 });
 const tx = async (s, mode, f) => { const t = (await db).transaction(s, mode), q = f(t.objectStore(s)); return new Promise((ok, no) => { t.oncomplete = () => ok(q?.result); t.onerror = t.onabort = () => no(t.error); }); };
-const all = s => tx(s, 'readonly', o => o.getAll());
+const all = async s => (await tx(s, 'readonly', o => o.getAll())).map(r => r.handle ? Object.assign(r, { handle: revive(r.handle) }) : r);
 
 const WIN = crypto.randomUUID();
 navigator.locks?.request('kradat-' + WIN, () => new Promise(() => {}));
@@ -64,10 +65,15 @@ const app = {
     document.title = ed ? `${ed.name} – กระดาษ` : 'กระดาษ';
     $('tools').replaceChildren(); $('status').replaceChildren();
     if (ed) { ed.buildTools($('tools')); ed.show(); } else drawHome();
-    document.querySelector('meta[name=theme-color]').content = rgb(getComputedStyle(document.body).backgroundColor);
-    this.tabs();
+    this.tabs(); this.tint();
+  },
+  /** The colour of the window's own frame. */
+  tint() {
+    const c = rgb(getComputedStyle(document.body).backgroundColor); document.querySelector('meta[name=theme-color]').content = c;
+    native?.state(this.eds.some(e => e.dirty), localStorage.theme || 'auto', c);
   },
   tabs() {
+    native?.state(this.eds.some(e => e.dirty));
     $('home').ariaPressed = String(!this.cur);
     $('tabs').replaceChildren(...this.eds.map(e => h('div.tab' + (e.dirty ? '.dirty' : ''), { role: 'tab', tabIndex: 0, 'aria-selected': String(e === this.cur), title: e.name + (e.dirty ? ' (ยังไม่ได้บันทึก)' : ''), onclick: () => e !== this.cur && this.show(e), onauxclick: x => x.button === 1 && this.close(e), onkeydown: x => { if (x.key === 'Enter') this.show(e); } },
       kindIcon(e.kind), h('span.n', {}, e.name), h('button.x', { type: 'button', 'aria-label': 'ปิด ' + e.name, onclick: x => { x.stopPropagation(); this.close(e); } }, icon('x')))));
@@ -87,6 +93,7 @@ const app = {
 
   // ---- files ----
   pick(accept, multiple) {
+    if (native) return native.pick(accept, multiple).catch(e => { toast(errText(e), true); return multiple ? [] : null; });
     return new Promise(ok => { const i = h('input', { type: 'file', accept, multiple }); i.onchange = () => ok(multiple ? [...i.files] : i.files[0]); i.oncancel = () => ok(multiple ? [] : null); i.click(); });
   },
   create(kind) {
@@ -176,6 +183,7 @@ const app = {
   print(ed) {
     try {
       ed.commit?.();
+      if (native) return void native.print(ed.pdf(ed.name), ed.name).catch(e => toast('พิมพ์ไม่ได้: ' + errText(e), true));
       const u = URL.createObjectURL(new Blob([ed.pdf(ed.name)], { type: 'application/pdf' }));
       document.querySelector('iframe.pr')?.remove();
       const f = h('iframe.pr', { src: u, style: 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0' });
@@ -220,7 +228,7 @@ async function recover(d) {
 // ---- command search ----
 function theme(t) { localStorage.theme = t; applyTheme(); }
 const dark = matchMedia('(prefers-color-scheme: dark)');
-function applyTheme() { const t = localStorage.theme || 'auto'; document.documentElement.dataset.theme = t === 'auto' ? (dark.matches ? 'dark' : 'light') : t; app.cur?.resized?.(); }
+function applyTheme() { const t = localStorage.theme || 'auto'; document.documentElement.dataset.theme = t === 'auto' ? (dark.matches ? 'dark' : 'light') : t; app.cur?.resized?.(); app.tint(); }
 dark.addEventListener('change', applyTheme);
 function commands() {
   const e = app.cur, c = (label, fn, key) => ({ label, fn, key });
@@ -237,7 +245,7 @@ function palette() {
     // The query also counts when it was typed with the keyboard in the other language.
     const a = norm(q.value), b = norm(K.thai_tool('layout', q.value));
     v = cs.filter(c => { const l = norm(c.label); return l.includes(a) || b && l.includes(b); }); i = 0;
-    list.replaceChildren(...(v.length ? v.map((c, n) => h('button.mi', { type: 'button', role: 'option', onclick: () => run(n) }, c.label, c.key && h('span.r', {}, c.key))) : [h('div', { style: 'padding:12px;color:var(--mute)' }, 'ไม่พบคำสั่งนี้')])); mark();
+    list.replaceChildren(...(v.length ? v.map((c, n) => h('button.mi', { type: 'button', role: 'option', onclick: () => run(n) }, c.label, c.key && h('span.r', {}, keys(c.key)))) : [h('div', { style: 'padding:12px;color:var(--mute)' }, 'ไม่พบคำสั่งนี้')])); mark();
   };
   const q = h('input', { placeholder: 'พิมพ์ชื่อคำสั่ง เช่น เลขไทย ตาราง ส่งออก', 'aria-label': 'ค้นหาคำสั่ง', oninput: fill, onkeydown: e => {
     e.stopPropagation();
@@ -256,10 +264,17 @@ function wire() {
   $('share').onclick = () => { const e = app.cur; menu($('share'), [...e.exports().map(x => ({ ic: 'dl', ...x })), '-', { label: 'บันทึกเป็น', key: 'Ctrl+Shift+S', fn: () => app.save(e, true) }, { label: 'พิมพ์', ic: 'print', key: 'Ctrl+P', fn: () => app.print(e) }]); };
   addEventListener('keydown', e => {
     if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    // ⌃K, ⌃F, ⌃O and ⌃P move the caret on a Mac.
+    if (MAC && !e.metaKey) return;
     const f = { KeyS: () => app.save(app.cur, e.shiftKey), KeyO: () => app.open(), KeyP: () => app.cur && app.print(app.cur), KeyK: palette, KeyF: () => app.cur?.openFind?.(true) }[e.code];
     if (f && !(e.code !== 'KeyK' && document.querySelector('dialog'))) { e.preventDefault(); f(); }
   });
   addEventListener('resize', () => app.cur?.resized?.());
+  if (MAC) {
+    $('cmd').querySelector('kbd').textContent = '⌘ K';
+    // Safari and the Mac program tell of a pinch this way; Edge and Chrome send a wheel with Ctrl.
+    let z = 1; addEventListener('gesturestart', e => { e.preventDefault(); z = app.cur?.zoom; }); addEventListener('gesturechange', e => { e.preventDefault(); app.cur?.setZoom(z * e.scale); });
+  }
   // A click beside the buttons keeps the typing place in the text.
   $('tools').addEventListener('pointerdown', e => { if (!e.target.closest('button,input,select')) e.preventDefault(); });
   addEventListener('beforeunload', e => { if (app.eds.some(x => x.dirty)) { app.eds.forEach(x => x.dirty && app.draft(x)); e.preventDefault(); } });
@@ -286,8 +301,8 @@ applyTheme();
 try {
   await start();
   $('load').remove(); wire(); app.show(null);
-  window.kradat = app; updates(app, $('up'));
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(async () => {
+  window.kradat = app; updates(app, $('up')); if (APP) macApp(app, { find: () => app.cur?.openFind?.(true), palette });
+  if ('serviceWorker' in navigator && !APP) navigator.serviceWorker.register('sw.js').then(async () => {
     // Files of the first visit were loaded before the worker was there: store them now.
     const c = await caches.open('kradat'), have = new Set((await c.keys()).map(r => r.url));
     const used = [new URL('./', location).href, ...performance.getEntriesByType('resource').map(r => r.name).filter(u => u.startsWith(location.origin) && !u.startsWith(location.origin + '/update'))];

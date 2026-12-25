@@ -1,4 +1,5 @@
 // Shared pieces: icons, buttons, menus, dialogs, messages.
+import { cmd, keys } from './mac.js';
 const P = {
   chart: 'M3.500 3.500v13h13M7 13.500V9.500M10.500 13.500V6M14 13.500v-5.500', cbar: 'M3.500 3.500v13h13M6 6.500h6M6 10h8.500M6 13.500h4', cline: 'M3.500 3.500v13h13M6 12.500l3-4 2.500 2.500 4-5.500', cpie: 'M10 3.500a6.500 6.500 0 1 0 6.500 6.500H10zM12.500 3.500a4.500 4.500 0 0 1 4 4h-4z', cother: 'M3.500 3.500v13h13M7 12.500h.01M9 8.500h.01M12 10.500h.01M13.500 6h.01M15 9h.01',
   filter: 'M3.500 4.500h13l-5 6v5.500l-3-1.700v-3.800z', cond: 'M3.500 4.500h13v11h-13zM3.500 8.200h13M3.500 11.800h13M6 6.300h5M6 10h8M6 13.700h3', dollar: 'M13.300 6.700C12.800 5.500 11.600 5 10 5 8 5 6.700 5.900 6.700 7.400c0 3.400 6.800 1.700 6.800 5.200C13.500 14.200 12 15 10 15c-1.800 0-3.100-.7-3.500-2.100M10 3.300v13.400', percent: 'M15 5L5 15M6.500 8a1.700 1.700 0 1 0 0-3.400 1.700 1.700 0 0 0 0 3.400zM13.500 15.400a1.700 1.700 0 1 0 0-3.400 1.700 1.700 0 0 0 0 3.400z', comma3: 'M3 13.500h.01M5.500 7.500v5M8.500 7.500h3v5h-3zM14 7.500h3v5h-3zM12.800 13l-.7 2',
@@ -70,7 +71,7 @@ export function h(tag, props = {}, ...kids) {
 
 /** Toolbar button. Keeps focus in the editor. */
 export function tb(ic, label, fn, o = {}) {
-  const b = h('button.tb' + (o.big ? '.big' : o.text ? '.text' : ''), { type: 'button', title: o.key ? `${label} (${o.key})` : label, 'aria-label': label, onclick: () => fn(b), onpointerdown: e => e.preventDefault() },
+  const b = h('button.tb' + (o.big ? '.big' : o.text ? '.text' : ''), { type: 'button', title: o.key ? `${label} (${keys(o.key)})` : label, 'aria-label': label, onclick: () => fn(b), onpointerdown: e => e.preventDefault() },
     o.glyph && h('span.glyph', { 'aria-hidden': 'true' }, o.glyph), ic && icon(ic), o.text && h('span', {}, o.text, o.big && o.menu && icon('car', 'i car')), o.menu && !o.big && icon('car', 'i car'));
   return b;
 }
@@ -111,7 +112,7 @@ addEventListener('keydown', e => {
 /** items: {label, ic, art, key, fn, on, off, sub, style}, {head} or '-' */
 export function menu(anchor, items) {
   return pop(anchor, items.filter(Boolean).map(i => i === '-' ? h('hr') : i.head ? h('div.mh', {}, i.head) : h('button.mi', { type: 'button', role: 'menuitem', disabled: i.off, 'aria-checked': i.on == null ? null : String(!!i.on), onclick: () => { closePop(); i.fn(); } },
-    i.ic && icon(i.ic), i.art, h('span', { style: i.style || '' }, i.label, i.sub && h('small', {}, i.sub)), i.key && h('span.r', {}, i.key), i.on && h('span.r', {}, icon('check')))));
+    i.ic && icon(i.ic), i.art, h('span', { style: i.style || '' }, i.label, i.sub && h('small', {}, i.sub)), i.key && h('span.r', {}, keys(i.key)), i.on && h('span.r', {}, icon('check')))));
 }
 
 export const PALETTE = ['#000000', '#434343', '#7f7f7f', '#bfbfbf', '#ffffff', '#7a1f1f', '#c00000', '#ff0000', '#e36c0a', '#ffc000', '#ffff00', '#92d050', '#00b050', '#1e7a4f', '#00b0f0', '#0070c0', '#1f3f8f', '#002060', '#7030a0', '#d0378c', '#fde9d9', '#fff2cc', '#e2efda', '#ddebf7'];
@@ -123,7 +124,7 @@ export function colors(anchor, list, fn, none) {
 }
 
 export function toast(msg, bad) {
-  const t = h('div.toast' + (bad ? '.bad' : ''), { role: bad ? 'alert' : 'status' }, msg);
+  const t = h('div.toast' + (bad ? '.bad' : ''), { role: bad ? 'alert' : 'status' }, keys(msg));
   const all = document.getElementById('toasts');
   all.append(t);
   while (all.children.length > 3) all.firstChild.remove();
@@ -143,7 +144,7 @@ export function dialog(title, body, buttons = [['ปิด', null]]) {
     d.addEventListener('close', end);
     d.addEventListener('keydown', e => {
       e.stopPropagation();
-      if (e.key === 'Enter' && (e.target.tagName === 'INPUT' || e.ctrlKey)) { e.preventDefault(); (f.querySelector('.btn.primary') || f.querySelector('.btn')).click(); }
+      if (e.key === 'Enter' && (e.target.tagName === 'INPUT' || cmd(e))) { e.preventDefault(); (f.querySelector('.btn.primary') || f.querySelector('.btn')).click(); }
     });
     document.body.append(d);
     d.showModal();

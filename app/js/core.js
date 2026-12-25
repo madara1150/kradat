@@ -45,7 +45,7 @@ export const canLocal = () => 'queryLocalFonts' in window;
 export async function openLocalFonts(ask) {
   if (local) return true;
   if (!canLocal()) return false;
-  if (!ask) {
+  if (!ask && !window.queryLocalFonts.free) {
     const p = await navigator.permissions.query({ name: 'local-fonts' }).catch(() => null);
     if (p?.state !== 'granted') return false;
   }
