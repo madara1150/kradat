@@ -1,31 +1,46 @@
-/Users/runner/work/kradat/kradat/mac/main.swift:41:148: error: static member 'version' cannot be used on instance of type 'App'
- 39 |     c.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "kradat")
- 40 |     if CommandLine.arguments.contains("--updated") {
- 41 |       c.userContentController.addUserScript(WKUserScript(source: "if (!sessionStorage.told) { sessionStorage.told = 1; sessionStorage.updated = '\(version)'; }", injectionTime: .atDocumentStart, forMainFrameOnly: true))
-    |                                                                                                                                                    `- error: static member 'version' cannot be used on instance of type 'App'
- 42 |     }
- 43 |     page = Page(frame: .zero, configuration: c)
-node:internal/errors:986
-  const err = new Error(message);
-              ^
-
-Error: Command failed: xcrun swiftc -O -swift-version 5 -target arm64-apple-macos13.0 -D TEST -D TESTFEED -o /Users/runner/work/kradat/kradat/dist/mac-1.0.9/arm64 /Users/runner/work/kradat/kradat/mac/main.swift /Users/runner/work/kradat/kradat/mac/Bridge.swift /Users/runner/work/kradat/kradat/mac/Update.swift /Users/runner/work/kradat/kradat/mac/Test.swift
-    at genericNodeError (node:internal/errors:986:15)
-    at wrappedFn (node:internal/errors:540:14)
-    at checkExecSyncError (node:child_process:1010:11)
-    at execFileSync (node:child_process:1046:15)
-    at sh (file:///Users/runner/work/kradat/kradat/mac/build.mjs:11:25)
-    at file:///Users/runner/work/kradat/kradat/mac/build.mjs:20:3
-    at Array.map (<anonymous>)
-    at file:///Users/runner/work/kradat/kradat/mac/build.mjs:18:35
-    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
-    at async node:internal/modules/esm/loader:647:26 {
-  status: 1,
-  signal: null,
-  output: [ null, null, null ],
-  pid: 1259,
-  stdout: null,
-  stderr: null
-}
-
-Node.js v24.24.0
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_16x16.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_16x16@2x.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_32x32.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_32x32@2x.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_128x128.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_128x128@2x.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_256x256.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_256x256@2x.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_512x512.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_512x512@2x.png
+/Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.app: replacing existing signature
+/Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.app/Contents/Info.plist: OK
+/Users/runner/work/kradat/kradat/dist/test-1.0.9.dmg 1.0.9 13.1 MB
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_16x16.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_16x16@2x.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_32x32.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_32x32@2x.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_128x128.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_128x128@2x.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_256x256.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_256x256@2x.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_512x512.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_512x512@2x.png
+/Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.app: replacing existing signature
+/Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.app/Contents/Info.plist: OK
+/Users/runner/work/kradat/kradat/dist/test-9.9.9.dmg 9.9.9 13.1 MB

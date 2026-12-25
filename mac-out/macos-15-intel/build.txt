@@ -1,0 +1,44 @@
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_16x16.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_16x16@2x.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_32x32.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_32x32@2x.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_128x128.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_128x128@2x.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_256x256.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_256x256@2x.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_512x512.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.iconset/icon_512x512@2x.png
+/Users/runner/work/kradat/kradat/dist/mac-1.0.9/Kradat.app/Contents/Info.plist: OK
+/Users/runner/work/kradat/kradat/dist/test-1.0.9.dmg 1.0.9 13.1 MB
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_16x16.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_16x16@2x.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_32x32.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_32x32@2x.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_128x128.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_128x128@2x.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_256x256.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_256x256@2x.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_512x512.png
+/Users/runner/work/kradat/kradat/mac/icon.png
+  /Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.iconset/icon_512x512@2x.png
+/Users/runner/work/kradat/kradat/dist/mac-9.9.9/Kradat.app/Contents/Info.plist: OK
+/Users/runner/work/kradat/kradat/dist/test-9.9.9.dmg 9.9.9 13.1 MB
