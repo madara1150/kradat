@@ -1,12 +1,13 @@
 macOS 15.8.3 x64 Resolution: 1920 x 1080 (1080p FHD - Full High Definition)
 PASS the disk image opens
 
+PASS its signature is whole after copying
 x86_64 arm64
 
 opened
-start 4538 ms
+start 5705 ms
 ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",true,1360,860,1,true,true]
-{"full":false,"dark":"NSAppearanceNameAqua","lights":"(13.0, 832.0, 14.0, 16.0)","edited":false,"title":"กระดาษ"}
+{"title":"กระดาษ","edited":false,"dark":"NSAppearanceNameAqua","lights":"(13.0, 832.0, 14.0, 16.0)","full":false}
 กระดาษ: เกี่ยวกับกระดาษ, เช็กรุ่นใหม่…, , บริการ, , ซ่อนกระดาษ, ซ่อนแอปอื่น, แสดงทั้งหมด, , ออกจากกระดาษ
 ไฟล์: เอกสารใหม่, ตารางใหม่, เปิด…, , ปิดไฟล์, บันทึก, บันทึกเป็น…, , พิมพ์…
 แก้ไข: เลิกทำ, ทำซ้ำ, , ตัด, คัดลอก, วาง, เลือกทั้งหมด, , ค้นหา…, ค้นหาคำสั่ง…, , AutoFill, Start Dictation…, Start Dictation…, Emoji & Symbols, Emoji & Symbols, Emoji & Symbols
@@ -48,7 +49,7 @@ PASS command and up
 PASS and select
 PASS copy cells
 PASS paste cells
-FAIL delete clears ["no",""]
+PASS delete clears
 PASS right click
 PASS control and click
 PASS saved
@@ -58,7 +59,7 @@ PASS pinch
 PASS a picture is picked
 PASS full screen
 PASS export menu
-{"edited":true,"full":false,"dark":"NSAppearanceNameDarkAqua","lights":"(13.0, 832.0, 14.0, 16.0)","title":"รายงาน ๑ – กระดาษ"}
+{"edited":true,"dark":"NSAppearanceNameDarkAqua","lights":"(13.0, 832.0, 14.0, 16.0)","title":"รายงาน ๑ – กระดาษ","full":false}
 PASS quits at once without unsaved work
 opened
 PASS a file from Finder starts the program
@@ -67,12 +68,13 @@ PASS asks about unsaved work
 PASS cancel stays
 PASS sees the new version
 while loading: กำลังอัปเดตเป็นรุ่น 9.9.9 | กำลังติดตั้ง หน้าต่างนี้จะเปิดใหม่เอง | หน้าต่างนี้จะเปิดใหม่เมื่อเสร็จ งานที่ยังไม่ได้บันทึกจะเก็บไว้ให้กู้คืนที่หน้าแรก | ดูว่ามีอะไรใหม่ | ยกเลิก
-FAIL the new version runs, no more button [["อัปเดต 9.9.9","1.0.9"],["","9.9.9"]]
-FAIL says so 
-FAIL unsaved work can be recovered 
+
+PASS the new version runs, no more button
+PASS says so
+PASS unsaved work can be recovered
 PASS recent files are still there
 PASS one program, no disk left
-FAIL downloads are removed [".AddressBookLocks",".LINKS","AudioComponentRegistrar","CrashHandlerService","SandboxHelper","SpeechModelCache","StatusKitAgent","TemporaryItems","assistantd","clr-debug-pipe-1026-1798164751-in","clr-debug-pipe-1026-1798164751-out","clr-debug-pipe-1031-1798164754-in","clr-debug-pipe-1031-1798164754-out","com.apple.AppSSOAgent","com.apple.BiomeAgent","com.apple.ContextStoreAgent","com.apple.FaceTime.FTConversationService","com.apple.GameController.gamecontrolleragentd","com.apple.GenerativeFunctions.generativeexperiencesd","com.apple.MENotificationAgent","com.apple.MTLCompilerService","com.apple.Maps.mapssyncd","com.apple.SetStoreUpdateService","com.apple.TelephonyUtilities","com.apple.WebKit.GPU+com.apple.textkit.nsattributedstringagent","com.apple.WebKit.GPU+io.github.madara1150.kradat","com.apple.WebKit.Networking+com.apple.textkit.nsattributedstringagent","com.apple.WebKit.Networking+io.github.madara1150.kradat","com.apple.WebKit.WebContent+com.apple.textkit.nsattributedstringagent","com.apple.WebKit.WebContent+io.github.madara1150.kradat","com.apple.WindowManager","com.apple.accessibility.mediaaccessibilityd","com.apple.adprivacyd","com.apple.akd","com.apple.amp.mediasharingd","com.apple.amsaccountsd","com.apple.amsengagementd","com.apple.amsondevicestoraged","com.apple.analyticsagent","com.apple.ap.adprivacyd","com.apple.ap.promotedcontentd","com.apple.appleaccountd","com.apple.appstoreagent","com.apple.avconferenced","com.apple.biomesyncd","com.apple.bird","com.apple.bluetoothuserd","com.apple.calaccessd","com.apple.chrono","com.apple.cloudd","com.apple.corespeechd","com.apple.dataaccess","com.apple.devicecheckd","com.apple.dmd","com.apple.donotdisturbd","com.apple.email.maild","com.apple.familycircled","com.apple.fileproviderd","com.apple.financed","com.apple.findmy.findmylocateagent","com.apple.fskit.fskit_agent","com.apple.geoanalyticsd","com.apple.homeenergyd","com.apple.iCloudNotificationAgent","com.apple.icloud.searchpartyuseragent","com.apple.identityservicesd","com.apple.imagent","com.apple.imdpersistence.IMDPersistenceAgent","com.apple.inputanalyticsd","com.apple.intelligentroutingd","com.apple.knowledge-agent","com.apple.linkd","com.apple.lockdownmoded","com.apple.milod","com.apple.naturallanguaged","com.apple.nsurlsessiond","com.apple.parsec-fbf","com.apple.parsecd","com.apple.pluginkit","com.apple.printtool.agent","com.apple.privatecloudcomputed","com.apple.quicklook.ThumbnailsAgent","com.apple.remindd","com.apple.replayd","com.apple.replicatord","com.apple.sharingd","com.apple.siriactionsd","com.apple.siriinferenced","com.apple.sociallayerd","com.apple.speech.localspeechrecognition","com.apple.syncdefaultsd","com.apple.tccd","com.apple.tipsd","com.apple.transparencyd","com.apple.triald","com.apple.trustd","com.apple.useractivityd","com.apple.usernotificationsd","com.apple.weatherd","diagnosticextensionsd","dotnet-diagnostic-1026-1798164751-socket","dotnet-diagnostic-1031-1798164754-socket","duetexpertd","heard","homed","icdd","io.github.madara1150.kradat","itunescloudd","kradat-update-DC56032E-3C26-454E-AF38-04EEFD933FF9","mobiletimerd","node-compile-cache","siriknowledged","talagent","v8-compile-cache-501","xcrun_db"]
-FAIL its signature is whole 
-FAIL ends after the answer 
-END, 7 bad
+PASS downloads are removed
+PASS its signature is whole
+PASS ends after the answer
+END, all good
