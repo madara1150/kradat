@@ -27,7 +27,7 @@ const pick = (...v) => writeFileSync(T + '/pick.json', JSON.stringify(v));
 const CODE = { b: 11, z: 6, c: 8, v: 9, x: 7, a: 0, s: 1, w: 13, q: 12, k: 40, h: 4, n: 45, o: 31, f: 3, '1': 18, '2': 19, '=': 24, '"': 39, '(': 25, ')': 29, ',': 43, '\r': 36, '\t': 48, '\x7f': 51, '\x1b': 53, '\uF702': 123, '\uF703': 124, '\uF700': 126, '\uF701': 125, ก: 2 };
 const key = async (chars, ...mods) => { await run((o) => ask('key', o), { chars, code: CODE[chars.toLowerCase()] ?? 0, mods: /[\uF700-\uF703]/.test(chars) ? [...mods, 'fn'] : mods }); await wait(60); };
 const type = async s => { for (const c of s) await key(c, ...(/["()]/.test(c) ? ['shift'] : [])); };
-const click = async (sel, o = {}) => { const p = await run(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, sel); if (!p) throw Error('nothing to click: ' + sel); await run(o => ask('click', o), { x: p[0] + (o.dx || 0), y: p[1] + (o.dy || 0), count: 1, ...o }); await wait(150); };
+const click = async (sel, o = {}) => { const p = await run(s => { const e = [...document.querySelectorAll(s)].find(e => e.offsetWidth); if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, sel); if (!p) throw Error('nothing to click: ' + sel); await run(o => ask('click', o), { x: p[0] + (o.dx || 0), y: p[1] + (o.dy || 0), count: 1, ...o }); await wait(150); };
 const part = async (name, f) => { try { await f(); } catch (e) { bad++; log(`FAIL ${name}: ${e.message}`); shot('error-' + name.replaceAll(' ', '-')); } };
 const running = () => sh('pgrep', '-x', 'Kradat').trim().split('\n').filter(s => /^\d+$/.test(s));
 const gone = async () => { for (let i = 0; i < 100 && running().length; i++) await wait(100); return !running().length; };
@@ -55,6 +55,7 @@ await part('start', async () => {
   log(JSON.stringify(await run(() => ask('window')))); log((await run(() => ask('menus'))).join('\n'));
 });
 await part('document', async () => {
+  await click('.homep h1', { right: true }); eq('no browser menu on the page', await run(() => 1), 1);
   await click('#new'); shot('03-new-menu'); eq('the top bar takes clicks', await run(() => document.querySelectorAll('.pop .mi').length), 3);
   await click('.pop .mi'); await wait(800);
   await type('ก b'); await key('b', 'cmd'); await type('b'); eq('typed keys', await run(() => [kradat.cur.kind, kradat.cur.d.text(), kradat.cur.s.bold]), ['doc', 'ก bb', true]);
@@ -90,7 +91,7 @@ await part('files', async () => {
 });
 await part('sheet', async () => {
   await key('n', 'cmd', 'alt'); await wait(900); await type('12\r30\r=if(a1>5,"ok","no")\r=bahttext(a1+a2)\r'); eq('formulas typed by hand', await run(() => [1, 2, 3, 4].map(r => JSON.parse(kradat.cur.b.cell(0, r, 1)).text)), ['12', '30', 'ok', 'สี่สิบสองบาทถ้วน']);
-  await key('\uF700', 'cmd'); eq('command and up', await run(() => kradat.cur.act), [1, 1]); await key('\uF701', 'cmd', 'shift'); eq('and select', await run(() => kradat.cur.range), [1, 1, 4, 1]);
+  await key('\uF700', 'cmd'); eq('command and up stops at the first filled cell', await run(() => kradat.cur.act), [4, 1]); await key('\uF700', 'cmd'); eq('command and up', await run(() => kradat.cur.act), [1, 1]); await key('\uF701', 'cmd', 'shift'); eq('and select', await run(() => kradat.cur.range), [1, 1, 4, 1]);
   await key('c', 'cmd'); await wait(200); eq('copy cells', sh('pbpaste').trim().split('\n').length, 4);
   await run(() => { kradat.cur.sel({ r: 7, c: 3 }); }); await key('v', 'cmd'); await wait(300); eq('paste cells', await run(() => JSON.parse(kradat.cur.b.cell(0, 9, 3)).text), 'ok'); await key('\x7f'); eq('delete clears', await run(() => JSON.parse(kradat.cur.b.cell(0, 9, 3)).text), '');
   await click('.stage', { right: true }); shot('07-sheet-menu'); check('right click', await run(() => document.querySelectorAll('.pop .mi').length > 5)); await key('\x1b');

@@ -54,6 +54,8 @@ export const native = APP ? {
 } : null;
 
 if (APP) {
+  // The menu of the system belongs to boxes to type in; elsewhere it would be the one of a web browser.
+  addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea')) e.preventDefault(); });
   window.showOpenFilePicker = async o => { const v = await ask('open', { multiple: !!o?.multiple, ext: exts(o?.types) }); return v?.length ? v.map(revive) : none(); };
   window.showSaveFilePicker = async o => { const f = await ask('save', { name: o.suggestedName, ext: exts(o.types)[0] }); return f ? revive(f) : none(); };
   // Fonts of the Mac may be read without asking.
