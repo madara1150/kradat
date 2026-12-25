@@ -14,4 +14,4 @@ show_status_bar = show_tab_view = show_toolbar = show_pathbar = show_sidebar = F
 icon_size = 112
 text_size = 13
 icon_locations = {"Kradat.app": (180, 205), "Applications": (480, 205)}
-hide_extensions = ["Kradat.app"]
+# No hide_extensions: it writes Finder information onto the program, which breaks its signature.

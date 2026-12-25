@@ -47,6 +47,7 @@ await part('install', async () => {
   sh('open', path.join(root, `dist/test-${OLD}.dmg`)); await wait(6000); shot('01-disk-image');
   const vol = readdirSync('/Volumes').find(v => v.startsWith('กระดาษ')); check('the disk image opens', !!vol, readdirSync('/Volumes'));
   log(sh('ditto', `/Volumes/${vol}/Kradat.app`, APP)); sh('hdiutil', 'detach', '-force', '/Volumes/' + vol);
+  eq('its signature is whole after copying', sh('codesign', '--verify', '--deep', '--strict', APP), '');
   log(sh('codesign', '-dv', APP) + sh('lipo', '-archs', APP + '/Contents/MacOS/Kradat'));
 });
 await part('start', async () => {
@@ -93,7 +94,7 @@ await part('sheet', async () => {
   await key('n', 'cmd', 'alt'); await wait(900); await type('12\r30\r=if(a1>5,"ok","no")\r=bahttext(a1+a2)\r'); eq('formulas typed by hand', await run(() => [1, 2, 3, 4].map(r => JSON.parse(kradat.cur.b.cell(0, r, 1)).text)), ['12', '30', 'ok', 'สี่สิบสองบาทถ้วน']);
   await key('\uF700', 'cmd'); eq('command and up stops at the first filled cell', await run(() => kradat.cur.act), [4, 1]); await key('\uF700', 'cmd'); eq('command and up', await run(() => kradat.cur.act), [1, 1]); await key('\uF701', 'cmd', 'shift'); eq('and select', await run(() => kradat.cur.range), [1, 1, 4, 1]);
   await key('c', 'cmd'); await wait(200); eq('copy cells', sh('pbpaste').trim().split('\n').length, 4);
-  await run(() => { kradat.cur.sel({ r: 7, c: 3 }); }); await key('v', 'cmd'); await wait(300); eq('paste cells', await run(() => JSON.parse(kradat.cur.b.cell(0, 9, 3)).text), 'ok'); await key('\x7f'); eq('delete clears', await run(() => JSON.parse(kradat.cur.b.cell(0, 9, 3)).text), '');
+  await run(() => { kradat.cur.sel({ r: 7, c: 3 }); }); await key('v', 'cmd'); await wait(300); eq('paste cells', await run(() => JSON.parse(kradat.cur.b.cell(0, 9, 3)).text), 'ok'); await key('\x7f'); eq('delete clears', await run(() => JSON.parse(kradat.cur.b.cell(0, 7, 3)).text), '');
   await click('.stage', { right: true }); shot('07-sheet-menu'); check('right click', await run(() => document.querySelectorAll('.pop .mi').length > 5)); await key('\x1b');
   await run(async () => { const e = kradat.cur; await wait(100); }); await click('.stage', { mods: ['ctrl'] }); check('control and click', await run(() => document.querySelectorAll('.pop .mi').length > 5)); await key('\x1b');
   await run(async () => { const e = kradat.cur, d = [['เดือน', 'ยอดขาย', 'ต้นทุน'], ['ม.ค.', 120, 80], ['ก.พ.', 150, 95], ['มี.ค.', 90, 70], ['เม.ย.', 180, 110]]; await kradat.create('sheet'); const s = kradat.cur; d.forEach((r, i) => r.forEach((v, j) => s.b.input(0, i + 1, j + 1, String(v)))); s.refresh(); s.a = [1, 1]; s.z = [5, 3]; s.draw(); });
@@ -124,7 +125,7 @@ await part('update', async () => {
   const btn = () => run(() => document.getElementById('up').hidden ? '' : document.getElementById('up').textContent); eq('sees the new version', await btn(), 'อัปเดต ' + NEW); shot('14-button');
   await run(() => { document.getElementById('up').click(); }); await wait(300); log('while loading: ' + await run(() => document.querySelector('dialog')?.innerText.replace(/\n+/g, ' | '))); shot('15-loading');
   const before = running()[0]; for (let i = 0; i < 300 && (running()[0] === before || !running().length); i++) await wait(100);
-  await run(() => 1); await wait(1200); shot('16-after'); eq('the new version runs, no more button', [await btn(), sh('defaults', 'read', APP + '/Contents/Info', 'CFBundleShortVersionString').trim()], ['', NEW]);
+  await run(() => 1); await wait(1200); shot('16-after'); log(await run(() => document.querySelector('dialog')?.innerText || '')); eq('the new version runs, no more button', [await btn(), sh('defaults', 'read', APP + '/Contents/Info', 'CFBundleShortVersionString').trim()], ['', NEW]);
   check('says so', await run(() => /อัปเดตเป็นรุ่น 9\.9\.9 แล้ว/.test(document.body.textContent)));
   check('unsaved work can be recovered', await run(async () => { const b = [...document.querySelectorAll('.homep button')].find(b => b.textContent === 'กู้คืน'); if (!b) return false; b.click(); await wait(900); return kradat.cur.d.text().includes('w'); }));
   eq('recent files are still there', await run(async () => { kradat.show(null); await wait(400); return document.querySelectorAll('.homep .rec[role=button]').length; }), 3);
