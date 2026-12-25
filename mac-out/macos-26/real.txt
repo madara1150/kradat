@@ -22,9 +22,9 @@
 /Users/runner/work/kradat/kradat/dist/mac/Kradat.app/Contents/Info.plist: OK
 /Users/runner/work/kradat/kradat/dist/Kradat.dmg 1.2.0 13.1 MB
 Checksumming Whole_Disk…
-                          Whole_Disk: verified   CRC32 $FFD59127
-verified   CRC32 $B9532006
+                          Whole_Disk: verified   CRC32 $118B0A08
+verified   CRC32 $D0B57B3F
 /dev/disk8          	                               	/private/tmp/real/disk
 x86_64 arm64
-7773
+6894
 the real one runs
