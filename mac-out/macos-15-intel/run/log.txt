@@ -4,12 +4,12 @@ PASS the disk image opens
 PASS its signature is whole after copying
 x86_64 arm64
 
-empty program: up after 2375 ms
+empty program: up after 3082 ms
 
 opened
-start 4681 ms
+start 8619 ms
 ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",true,1360,860,1,true,true]
-{"dark":"NSAppearanceNameAqua","title":"กระดาษ","full":false,"lights":"(13.0, 832.0, 14.0, 16.0)","edited":false}
+{"edited":false,"dark":"NSAppearanceNameAqua","full":false,"lights":"(13.0, 832.0, 14.0, 16.0)","title":"กระดาษ"}
 กระดาษ: เกี่ยวกับกระดาษ, เช็กรุ่นใหม่…, , บริการ, , ซ่อนกระดาษ, ซ่อนแอปอื่น, แสดงทั้งหมด, , ออกจากกระดาษ
 ไฟล์: เอกสารใหม่, ตารางใหม่, เปิด…, , ปิดไฟล์, บันทึก, บันทึกเป็น…, , พิมพ์…
 แก้ไข: เลิกทำ, ทำซ้ำ, , ตัด, คัดลอก, วาง, เลือกทั้งหมด, , ค้นหา…, ค้นหาคำสั่ง…, , AutoFill, Start Dictation…, Start Dictation…, Emoji & Symbols, Emoji & Symbols, Emoji & Symbols
@@ -42,10 +42,10 @@ PASS recent files
 PASS opened from the list
 PASS dropped on the window
 PASS other files stay out of reach
-the open panel after 1768 ms
+the open panel after 1541 ms
 PASS the open panel
 PASS the open panel closes
-the save panel after 55 ms
+the save panel after 50 ms
 PASS the save panel
 PASS the save panel closes
 PASS printed
@@ -63,9 +63,12 @@ PASS exported
 PASS opened
 PASS pinch
 PASS a picture is picked
+full screen true after 2580 ms
 PASS full screen
+full screen false after 1670 ms
+PASS and back
 PASS export menu
-{"title":"รายงาน ๑ – กระดาษ","edited":true,"dark":"NSAppearanceNameDarkAqua","full":false,"lights":"(13.0, 832.0, 14.0, 16.0)"}
+{"title":"รายงาน ๑ – กระดาษ","edited":true,"full":false,"lights":"(13.0, 832.0, 14.0, 16.0)","dark":"NSAppearanceNameDarkAqua"}
 PASS quits at once without unsaved work
 opened
 PASS a file from Finder starts the program
@@ -73,7 +76,7 @@ PASS and another one
 PASS asks about unsaved work
 PASS cancel stays
 PASS sees the new version
-while loading: กำลังอัปเดตเป็นรุ่น 9.9.9 | โหลดแล้ว 8.5 จาก 13.1 MB | หน้าต่างนี้จะเปิดใหม่เมื่อเสร็จ งานที่ยังไม่ได้บันทึกจะเก็บไว้ให้กู้คืนที่หน้าแรก | ดูว่ามีอะไรใหม่ | ยกเลิก
+while loading: กำลังอัปเดตเป็นรุ่น 9.9.9 | กำลังติดตั้ง หน้าต่างนี้จะเปิดใหม่เอง | หน้าต่างนี้จะเปิดใหม่เมื่อเสร็จ งานที่ยังไม่ได้บันทึกจะเก็บไว้ให้กู้คืนที่หน้าแรก | ดูว่ามีอะไรใหม่ | ยกเลิก
 open said: 
 
 PASS the new version runs, no more button
