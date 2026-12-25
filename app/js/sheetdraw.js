@@ -1,6 +1,7 @@
 // What lies on and around the cells: icons and bars, charts, pictures, notes, filter buttons, groups, arrows. Mixed into SheetEd.
 import { J, draw, fontFor, errText } from './core.js';
 import { h, icon, menu, pop, closePop, input, toast, clamp } from './ui.js';
+import { cmd, keys } from './mac.js';
 
 export const REFS = ['#257DE0', '#C2410C', '#008A17', '#6A4CE2', '#B4246B', '#0E7C86'];
 const STEP = 14;
@@ -187,8 +188,8 @@ export const Over = {
       key = 'o' + t;
     } else if (!p.col && !p.row) {
       const k = (this.merge(p.r, p.c) || [p.r, p.c]).slice(0, 2), i = k[0] * 20000 + k[1], n = this.notes.get(i), l = this.links.get(i);
-      if (n) t = [n[2] && h('b', {}, n[2]), n[3]]; else if (l) t = [this.target(l), h('small', {}, 'กด Ctrl ค้างแล้วคลิกเพื่อเปิด')];
-      if (l && e.ctrlKey) st = 'pointer'; key = 'c' + i + !!n + !!l;
+      if (n) t = [n[2] && h('b', {}, n[2]), n[3]]; else if (l) t = [this.target(l), h('small', {}, keys('กด Ctrl ค้างแล้วคลิกเพื่อเปิด'))];
+      if (l && cmd(e)) st = 'pointer'; key = 'c' + i + !!n + !!l;
     }
     if (!t || !t.length) return this.untip(), st;
     if (this.tipKey !== key || !this.tipEl) { this.untip(); this.tipKey = key; this.tipEl = h('div.xtip', {}, t); document.body.append(this.tipEl); }

@@ -19,6 +19,7 @@ if (process.argv.includes('--open')) {
     for (let i = 0; i < 50 && !await isOurs(); i++) await new Promise(r => setTimeout(r, 100));
     if (!await isOurs()) { console.error(`เปิดไม่ได้: พอร์ต ${PORT} อาจถูกโปรแกรมอื่นใช้อยู่`); process.exit(1); }
   }
+  if (process.platform === 'darwin') { spawn('open', [URL_], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 300)); process.exit(0); }
   const edge = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA].filter(Boolean).map(p => path.join(p, 'Microsoft', 'Edge', 'Application', 'msedge.exe')).find(existsSync);
   if (!edge) { console.error(`ไม่พบ Microsoft Edge เปิด ${URL_} ในเบราว์เซอร์แทนได้`); process.exit(1); }
   spawn(edge, ['--app=' + URL_, '--window-size=1360,900'], { detached: true, stdio: 'ignore' }).unref();

@@ -2,6 +2,7 @@
 // so undo is a list of earlier states; the Rust core reads, rewrites and exports the pages.
 import { K, J, draw, fontFor, errText } from './core.js';
 import { h, tb, gap, icon, menu, colors, PALETTE, MARKS, toast, dialog, field, input, select, clamp } from './ui.js';
+import { cmd, keys } from './mac.js';
 import { findBar } from './find.js';
 
 const GAP = 16, SHAPES = { rect: 'กรอบสี่เหลี่ยม', oval: 'วงรี', arrow: 'ลูกศร', line: 'เส้นตรง' };
@@ -206,7 +207,7 @@ export class PdfEd {
     const fit = () => { if (how.line) { t.style.whiteSpace = 'pre'; t.style.width = '10px'; t.style.width = Math.max(o.w * k, t.scrollWidth + 6) + 'px'; } t.style.height = '4px'; t.style.height = Math.max(one.h * k, t.scrollHeight) + 'px'; };
     this.editing = { id: o.id, i, o, how, t, look }; t.style.left = t.style.top = 0; t.style.transformOrigin = '0 0'; t.style.transform = `matrix(${a},${b},${c},${d},${e * k},${f * k}) translate(${o.x * k - 1.5}px,${o.y * k - 1.5}px)`;
     if (how.line) t.style.background = '#fff';
-    t.addEventListener('input', fit); t.addEventListener('keydown', x => { x.stopPropagation(); if (x.key === 'Escape') { x.preventDefault(); this.endText(true); } if (x.key === 'Enter' && (how.line || x.ctrlKey)) { x.preventDefault(); this.endText(); } if (x.ctrlKey && x.code === 'KeyS') { x.preventDefault(); this.app.save(this); } });
+    t.addEventListener('input', fit); t.addEventListener('keydown', x => { x.stopPropagation(); if (x.key === 'Escape') { x.preventDefault(); this.endText(true); } if (x.key === 'Enter' && (how.line || cmd(x))) { x.preventDefault(); this.endText(); } if (cmd(x) && x.code === 'KeyS') { x.preventDefault(); this.app.save(this); } });
     t.addEventListener('pointerdown', x => x.stopPropagation()); q.el.append(t); look(); this.sel = null; this.overlays(); this.tools(); t.focus(); if (how.line) t.select();
   }
   endText(cancel) {
@@ -329,7 +330,7 @@ export class PdfEd {
       let b = old.get(p.id);
       if (!b) {
         b = h('button.th', { type: 'button', draggable: !this.locked }, h('canvas', { width: 1, height: 1 }), h('span')); b._id = p.id; const at = () => [...this.list.children].indexOf(b);
-        b.onclick = e => { const i = at(); if (e.shiftKey) { const a = this.last ?? i; this.picked = new Set(); for (let j = Math.min(a, i); j <= Math.max(a, i); j++) this.picked.add(j); } else if (e.ctrlKey) { this.picked.has(i) && this.picked.size > 1 ? this.picked.delete(i) : this.picked.add(i); this.last = i; } else { this.picked = new Set([i]); this.last = i; this.goto(i); } this.markThumb(true); };
+        b.onclick = e => { const i = at(); if (e.shiftKey) { const a = this.last ?? i; this.picked = new Set(); for (let j = Math.min(a, i); j <= Math.max(a, i); j++) this.picked.add(j); } else if (cmd(e)) { this.picked.has(i) && this.picked.size > 1 ? this.picked.delete(i) : this.picked.add(i); this.last = i; } else { this.picked = new Set([i]); this.last = i; this.goto(i); } this.markThumb(true); };
         b.ondragstart = e => { const i = at(); if (!this.picked.has(i)) { this.picked = new Set([i]); this.markThumb(true); } e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/kradat', '1'); this.dragging = true; };
         const side = e => { const r = b.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; }, clear = () => b.classList.remove('before', 'after');
         b.ondragover = e => { if (!this.dragging) return; e.preventDefault(); b.classList.toggle('after', side(e)); b.classList.toggle('before', !side(e)); }; b.ondragleave = clear; b.ondragend = () => { this.dragging = false; clear(); }; b.ondrop = e => { if (!this.dragging) return; e.preventDefault(); e.stopPropagation(); clear(); this.dragging = false; this.move(at() + (side(e) ? 1 : 0)); };
@@ -360,7 +361,7 @@ export class PdfEd {
       b.color = sw(tb('color', 'สี', a => colors(a, this.what() === 'mark' ? MARKS : PALETTE, c => this.style({ color: c })), { menu: 1 })), b.width = tb('line', 'ความหนาเส้น', a => menu(a, [.75, 1.5, 2, 3, 5, 8].map(n => ({ label: `${n} พอยต์`, on: this.get('sw') === n, fn: () => this.style({ sw: n }) })).concat('-', { label: 'ระบายเต็มรูป', on: !!this.get('fill'), fn: () => this.style({ fill: !this.get('fill') }) })), { menu: 1 }),
       b.font = tb('font', 'ฟอนต์และขนาด', a => menu(a, [...[10, 12, 14, 16, 18, 20, 24, 32, 48].map(n => ({ label: `ขนาด ${n}`, on: this.get('size') === n, fn: () => this.style({ size: n }) })), '-', { label: 'ตัวหนา', ic: 'bold', on: !!this.get('b'), fn: () => this.style({ b: !this.get('b') }) }, { label: 'ตัวเอียง', ic: 'italic', on: !!this.get('i'), fn: () => this.style({ i: !this.get('i') }) }, '-', ...FONTS.map(f => ({ label: f, on: this.get('font') === f, fn: () => this.style({ font: f }) }))]), { menu: 1 }),
       h('span.grow'), b.del = tb('trash', 'ลบสิ่งที่เลือก', () => this.delObj(), { key: 'Delete' }), tb('search', 'ค้นหา', () => this.openFind(), { key: 'Ctrl+F' }));
-    if (this.locked) for (const e of bar.querySelectorAll('.tb')) if (!['หน้าทั้งหมด', 'เลือกและคัดลอก (Esc)', 'ค้นหา (Ctrl+F)'].includes(e.title)) e.style.display = 'none';
+    if (this.locked) for (const e of bar.querySelectorAll('.tb')) if (!['หน้าทั้งหมด', 'เลือกและคัดลอก (Esc)', keys('ค้นหา (Ctrl+F)')].includes(e.title)) e.style.display = 'none';
     if (this.locked) for (const e of bar.querySelectorAll('.gap')) e.remove();
     this.tools();
   }

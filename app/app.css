@@ -52,6 +52,10 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: rou
 @media (display-mode: window-controls-overlay) {
   #bar { margin-left: env(titlebar-area-x, 0); width: env(titlebar-area-width, 100%); height: max(40px, env(titlebar-area-height, 40px)); }
 }
+/* The Mac program: the window's three buttons stand in this bar. Its height and their width come from mac/main.swift. */
+html[data-mac=app] #bar { height: max(40px, var(--bar, 40px)); padding-left: var(--lights, 84px); }
+html[data-mac=app][data-full] #bar { padding-left: 8px; }
+html[data-mac] body, html[data-mac] kbd { font-family: system-ui, "Noto Sans Thai", sans-serif; }
 #tabs { display: flex; gap: 2px; min-width: 0; overflow: hidden; }
 .tab { display: flex; align-items: center; gap: 7px; height: 32px; min-width: 60px; max-width: 220px; padding: 0 6px 0 10px; border-radius: 8px; color: var(--mute); flex: 0 1 auto; }
 .tab:hover { background: var(--hover); }

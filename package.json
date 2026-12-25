@@ -1,6 +1,6 @@
 {
   "name": "kradat",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Thai-first office app: Word, Excel and PDF in one window",
   "license": "SEE LICENSE IN LICENSE.md",
@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node server.mjs --open",
     "build": "node win/build.mjs",
+    "build:mac": "node mac/build.mjs",
     "test:installer": "node test/installer.mjs",
     "test:update": "node test/update.mjs"
   }

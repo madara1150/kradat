@@ -302,7 +302,7 @@ export const SheetMenus = {
   async image(f) {
     try {
       let b = new Uint8Array(await f.arrayBuffer());
-      if (!/^image\/(png|jpeg)$/.test(f.type)) { const i = await createImageBitmap(f), c = new OffscreenCanvas(i.width, i.height); c.getContext('2d').drawImage(i, 0, 0); b = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()); }
+      if (!/^image\/(png|jpeg)$/.test(f.type)) { const i = await createImageBitmap(f), c = h('canvas', { width: i.width, height: i.height }); c.getContext('2d').drawImage(i, 0, 0); b = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer()); }
       this.commit(); const id = this.b.add_pic(this.s, b, new Float64Array([this.a[0], this.a[1], 0, 0])); this.refresh(); this.chooseObj(id); this.focus();
     } catch (e) { toast('แทรกรูปนี้ไม่ได้: ' + errText(e), true); }
   },

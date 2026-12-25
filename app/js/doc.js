@@ -1,5 +1,6 @@
 // Document editor: pages on canvas, everything else asked from the Rust core.
 import { K, J, draw, errText, useLocal, openLocalFonts } from './core.js';
+import { MAC, cmd, taken } from './mac.js';
 import { h, icon, closePop, toast, clamp } from './ui.js';
 import { findBar } from './find.js';
 import { readHtml } from './paste.js';
@@ -190,11 +191,11 @@ export class DocEd {
     this.last = { t: e.timeStamp, x: e.clientX, y: e.clientY, n };
     if (!this.painting && !e.shiftKey && hitObj()) {
       this.update();
-      if (e.ctrlKey && this.s.link) return this.openLink();
+      if (cmd(e) && this.s.link) return this.openLink();
       if (n === 2) return this.openObj();
       return this.dragObj(e, at);
     }
-    if (e.ctrlKey) { this.move(d => d.click(...at, false, 1)); if (this.s.link) { this.openLink(); return; } }
+    if (cmd(e)) { this.move(d => d.click(...at, false, 1)); if (this.s.link) { this.openLink(); return; } }
     if (n === 2) {
       const [w, ht] = this.s.geo[at[0]], m = this.s.margins, note = this.q('note_hit', { page: at[0], y: at[2] });
       if (note) return this.noteBox(note[1], note[0]);
@@ -288,7 +289,7 @@ export class DocEd {
     const ta = h('textarea.sedit', { value: more ? more : o.text, 'aria-label': 'ข้อความในรูปร่าง', style: `left:${b.x + x * k}px;top:${b.y + y * k}px;width:${w * k}px;height:${ht * k}px;padding:${t * k}px ${r * k}px ${bt * k}px ${l * k}px;font:${f.b ? 700 : 400} ${f.size * k}px "${f.font}","TH Sarabun New",Laksaman,sans-serif;color:#${f.color};text-align:${o.align};rotate:${o.rot}deg;background:${o.fill ? '#' + o.fill : '#fff'}` });
     this.pen = { ta, was: o.text };
     this.grip.hidden = true; this.inner.append(ta);
-    ta.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); this.commit(); } else if (!(e.ctrlKey && ['KeyS', 'KeyP'].includes(e.code))) e.stopPropagation(); });
+    ta.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); this.commit(); } else if (!(cmd(e) && ['KeyS', 'KeyP'].includes(e.code))) e.stopPropagation(); });
     ta.addEventListener('blur', () => this.commit());
     ta.focus(); if (more) ta.setSelectionRange(more.length, more.length); else ta.select();
   }
@@ -316,12 +317,15 @@ export class DocEd {
   }
   key(e) {
     const c = e.ctrlKey || e.metaKey, s = e.shiftKey, k = e.key, code = e.code, o = this.s.obj;
-    const nav = { ArrowLeft: c ? 'wordleft' : 'left', ArrowRight: c ? 'wordright' : 'right', ArrowUp: 'up', ArrowDown: 'down', Home: c ? 'docstart' : 'home', End: c ? 'docend' : 'end' }[k];
+    if (taken(e)) return;
+    // On a Mac ⌥ goes by words, ⌘ to the end of the line or the document.
+    const nav = MAC ? { ArrowLeft: e.metaKey ? 'home' : e.altKey ? 'wordleft' : 'left', ArrowRight: e.metaKey ? 'end' : e.altKey ? 'wordright' : 'right', ArrowUp: e.metaKey ? 'docstart' : 'up', ArrowDown: e.metaKey ? 'docend' : 'down', Home: c ? 'docstart' : 'home', End: c ? 'docend' : 'end' }[k]
+      : { ArrowLeft: c ? 'wordleft' : 'left', ArrowRight: c ? 'wordright' : 'right', ArrowUp: 'up', ArrowDown: 'down', Home: c ? 'docstart' : 'home', End: c ? 'docend' : 'end' }[k];
     let hit = true;
     if (o && o.wrap !== 'inline' && k.startsWith('Arrow') && !s) { const [p, x, y] = o.box, n = c ? 1 : 6; this.run('obj_move', { page: p, x: x + ({ ArrowLeft: -n, ArrowRight: n }[k] || 0), y: y + ({ ArrowUp: -n, ArrowDown: n }[k] || 0) }); }
-    else if (nav && !e.altKey) this.move(d => d.nav(nav, s));
+    else if (nav && (MAC || !e.altKey)) this.move(d => d.nav(nav, s));
     else if (k === 'PageUp' || k === 'PageDown') { const n = Math.max(3, Math.floor(this.stage.clientHeight / (this.s.caret[3] * this.k * 1.2))); this.move(d => { for (let i = 0; i < n; i++) d.nav(k === 'PageUp' ? 'up' : 'down', s); }); }
-    else if (k === 'Backspace' || k === 'Delete') this.do(d => d.delete(k === 'Backspace', c));
+    else if (k === 'Backspace' || k === 'Delete') this.do(d => { if (MAC && e.metaKey && !this.s.sel) d.nav(k === 'Backspace' ? 'home' : 'end', true); d.delete(k === 'Backspace', MAC ? e.altKey || e.ctrlKey : c); });
     else if (k === 'Enter' && o && !c) { if (this.canWrite()) this.write(); else { this.leaveObj(); this.do(d => d.enter()); } }
     else if (k === 'Enter') this.do(d => c ? d.special(s ? 'column' : 'page') : s ? d.special('line') : d.enter());
     else if (k === 'Tab') this.do(d => d.tab(s));
