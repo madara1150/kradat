@@ -19,9 +19,9 @@ static class Program
 {
     const int Port = 4817;
     const string Url = "http://127.0.0.1:4817/";
-    static readonly TimeSpan Idle = TimeSpan.FromMinutes(15); // the app keeps its own copy, so the server may leave
+    const int Idle = 45; // turns of 20 seconds without a request. The app keeps its own copy, so the server may leave
     static readonly string Root = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "app");
-    static long last = DateTime.UtcNow.Ticks;
+    static int idle;
     static readonly Dictionary<string, string> Types = new Dictionary<string, string>
     {
         { ".html", "text/html; charset=utf-8" }, { ".js", "text/javascript; charset=utf-8" }, { ".css", "text/css; charset=utf-8" },
@@ -42,10 +42,12 @@ static class Program
         if (l != null)
         {
             if (!File.Exists(Path.Combine(Root, "index.html"))) return Fail("ไฟล์ของโปรแกรมหายไป กรุณาติดตั้งใหม่อีกครั้ง");
+            new Thread(Update.Clean) { IsBackground = true }.Start();
             new Thread(() => { while (true) { var c = l.AcceptTcpClient(); new Thread(() => Serve(c)) { IsBackground = true }.Start(); } }) { IsBackground = true }.Start();
         }
         if (Array.IndexOf(args, "--serve") < 0) Open();
-        while (l != null && DateTime.UtcNow.Ticks - Interlocked.Read(ref last) < Idle.Ticks) Thread.Sleep(20000);
+        // Turns, not the clock: after the computer slept, an open window gets time to ask again.
+        while (l != null && Interlocked.Increment(ref idle) <= Idle) Thread.Sleep(20000);
         return 0;
     }
 
@@ -107,7 +109,7 @@ static class Program
                     if (n == 0 || head.Length > 32768) return;
                     head.Append(Encoding.ASCII.GetString(b, 0, n));
                 }
-                Interlocked.Exchange(ref last, DateTime.UtcNow.Ticks);
+                Interlocked.Exchange(ref idle, 0);
                 Answer(s, head.ToString().Split(new[] { "\r\n" }, StringSplitOptions.None));
             }
         }
@@ -129,6 +131,7 @@ static class Program
         var host = Header(lines, "Host");
         // A web page elsewhere must not reach this server under another name.
         if (host != "127.0.0.1:" + Port && host != "localhost:" + Port) { Head(s, "403 Forbidden", "Content-Length: 0\r\n"); return; }
+        if (q.Length == 3 && (q[1] == "/update" || q[1].StartsWith("/update/"))) { Updates(s, q, lines); return; }
         if (q.Length < 3 || (q[0] != "GET" && q[0] != "HEAD")) { Head(s, "405 Method Not Allowed", "Content-Length: 0\r\n"); return; }
         FileInfo f = null;
         string type = null;
@@ -150,6 +153,19 @@ static class Program
             Head(s, "200 OK", "Content-Type: " + type + "\r\nContent-Length: " + r.Length + "\r\nETag: " + tag + "\r\nCache-Control: no-cache\r\nX-Content-Type-Options: nosniff\r\nCross-Origin-Resource-Policy: same-origin\r\n");
             if (q[0] == "GET") r.CopyTo(s);
         }
+    }
+
+    static void Updates(Stream s, string[] q, string[] lines)
+    {
+        // Only our own page can send this header; a page from elsewhere would have to ask first, and is refused.
+        if (Header(lines, "X-Kradat") != "1") { Head(s, "403 Forbidden", "Content-Length: 0\r\n"); return; }
+        string what = q[0] + " " + q[1];
+        if (what == "POST /update/get") Update.Download();
+        else if (what == "POST /update/run") Update.Run();
+        else if (what != "GET /update" && what != "GET /update/now") { Head(s, "404 Not Found", "Content-Length: 0\r\n"); return; }
+        var b = Encoding.UTF8.GetBytes(Update.Status(what == "GET /update/now"));
+        Head(s, "200 OK", "Content-Type: application/json; charset=utf-8\r\nContent-Length: " + b.Length + "\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n");
+        s.Write(b, 0, b.Length);
     }
 
     static void Head(Stream s, string status, string more)

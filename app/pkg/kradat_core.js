@@ -726,6 +726,71 @@ export class Sheet {
         wasm.__wbg_sheet_free(ptr, 0);
     }
     /**
+     * @param {number} s
+     * @param {Uint8Array | number[]} bytes
+     * @param {Float64Array | number[]} at
+     * @returns {number}
+     */
+    add_pic(s, bytes, at) {
+        const val3 = +s;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passArrayF64ToWasm0(at, wasm.__wbindgen_malloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 8, 8); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.sheet_add_pic(this.__wbg_ptr, val3, ptr0, len0, ptr1, len1);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return ret[0] >>> 0;
+    }
+    /**
+     * @param {string} name
+     * @param {number} s
+     * @param {Int32Array | number[]} r
+     * @param {string} v
+     * @returns {string}
+     */
+    ask(name, s, r, v) {
+        let deferred6_0;
+        let deferred6_1;
+        try {
+            const val4 = +s;
+            let ptr0, len0, ptr1, len1, ptr2, len2;
+            try {
+                ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+                len0 = WASM_VECTOR_LEN;
+                ptr1 = passArray32ToWasm0(r, wasm.__wbindgen_malloc);
+                len1 = WASM_VECTOR_LEN;
+                ptr2 = passStringToWasm0(v, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+                len2 = WASM_VECTOR_LEN;
+            } catch (e) {
+                if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+                if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 4, 4); }
+                if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+                throw e;
+            }
+            const ret = wasm.sheet_ask(this.__wbg_ptr, ptr0, len0, val4, ptr1, len1, ptr2, len2);
+            var ptr5 = ret[0];
+            var len5 = ret[1];
+            if (ret[3]) {
+                ptr5 = 0; len5 = 0;
+                throw takeFromExternrefTable0(ret[2]);
+            }
+            deferred6_0 = ptr5;
+            deferred6_1 = len5;
+            return getStringFromWasm0(ptr5, len5);
+        } finally {
+            wasm.__wbindgen_free(deferred6_0, deferred6_1, 1);
+        }
+    }
+    /**
      * @returns {Sheet}
      */
     static blank() {
@@ -755,6 +820,25 @@ export class Sheet {
     }
     /**
      * @param {number} s
+     * @param {number} id
+     * @param {number} w
+     * @param {number} h
+     * @returns {string}
+     */
+    chart(s, id, w, h) {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.sheet_chart(this.__wbg_ptr, s, id, w, h);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
+     * @param {number} s
      * @returns {string}
      */
     csv(s) {
@@ -762,6 +846,22 @@ export class Sheet {
         let deferred1_1;
         try {
             const ret = wasm.sheet_csv(this.__wbg_ptr, s);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
+     * @param {number} s
+     * @returns {string}
+     */
+    extra(s) {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.sheet_extra(this.__wbg_ptr, s);
             deferred1_0 = ret[0];
             deferred1_1 = ret[1];
             return getStringFromWasm0(ret[0], ret[1]);
@@ -899,22 +999,55 @@ export class Sheet {
     }
     /**
      * @param {number} s
-     * @param {boolean} landscape
+     * @returns {number}
+     */
+    page_count(s) {
+        const ret = wasm.sheet_page_count(this.__wbg_ptr, s);
+        return ret >>> 0;
+    }
+    /**
+     * Sheets as one PDF. `now` is the date and time that headers show.
+     * @param {Uint32Array | number[]} sheets
      * @param {string} title
+     * @param {string} now
      * @returns {Uint8Array}
      */
-    pdf(s, landscape, title) {
-        const val2 = +s;
-        const val3 = +landscape;
-        const ptr0 = passStringToWasm0(title, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.sheet_pdf(this.__wbg_ptr, val2, val3, ptr0, len0);
+    pdf(sheets, title, now) {
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passArray32ToWasm0(sheets, wasm.__wbindgen_malloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(title, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(now, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 4, 4); }
+            throw e;
+        }
+        const ret = wasm.sheet_pdf(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2);
         if (ret[3]) {
             throw takeFromExternrefTable0(ret[2]);
         }
         var v4 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
         wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
         return v4;
+    }
+    /**
+     * @param {number} s
+     * @param {number} id
+     * @returns {Uint8Array | undefined}
+     */
+    pic(s, id) {
+        const ret = wasm.sheet_pic(this.__wbg_ptr, s, id);
+        let v1;
+        if (ret[0] !== 0) {
+            v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        }
+        return v1;
     }
     /**
      * @returns {Uint8Array}
@@ -964,27 +1097,29 @@ export class Sheet {
     /**
      * @param {number} s
      * @param {Int32Array | number[]} r
+     * @param {boolean} skip
      * @returns {string}
      */
-    view(s, r) {
-        let deferred4_0;
-        let deferred4_1;
+    view(s, r, skip) {
+        let deferred5_0;
+        let deferred5_1;
         try {
             const val2 = +s;
+            const val3 = +skip;
             const ptr0 = passArray32ToWasm0(r, wasm.__wbindgen_malloc);
             const len0 = WASM_VECTOR_LEN;
-            const ret = wasm.sheet_view(this.__wbg_ptr, val2, ptr0, len0);
-            var ptr3 = ret[0];
-            var len3 = ret[1];
+            const ret = wasm.sheet_view(this.__wbg_ptr, val2, ptr0, len0, val3);
+            var ptr4 = ret[0];
+            var len4 = ret[1];
             if (ret[3]) {
-                ptr3 = 0; len3 = 0;
+                ptr4 = 0; len4 = 0;
                 throw takeFromExternrefTable0(ret[2]);
             }
-            deferred4_0 = ptr3;
-            deferred4_1 = len3;
-            return getStringFromWasm0(ptr3, len3);
+            deferred5_0 = ptr4;
+            deferred5_1 = len4;
+            return getStringFromWasm0(ptr4, len4);
         } finally {
-            wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
+            wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
         }
     }
 }
@@ -1403,6 +1538,13 @@ function passArray32ToWasm0(arg, malloc) {
 function passArray8ToWasm0(arg, malloc) {
     const ptr = malloc(arg.length * 1, 1) >>> 0;
     getUint8ArrayMemory0().set(arg, ptr / 1);
+    WASM_VECTOR_LEN = arg.length;
+    return ptr;
+}
+
+function passArrayF64ToWasm0(arg, malloc) {
+    const ptr = malloc(arg.length * 8, 8) >>> 0;
+    getFloat64ArrayMemory0().set(arg, ptr / 8);
     WASM_VECTOR_LEN = arg.length;
     return ptr;
 }

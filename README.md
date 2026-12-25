@@ -27,6 +27,7 @@ The app's own menus are in Thai.
 - **Real PDF text editing.** Click a line and retype it. The old text is removed from the file, not covered up.
 - **Find any command.** Press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type what you want to do.
 - **Light and dark themes** that follow Windows.
+- **Updates from inside the app.** When a new version is out, an update button appears. One press downloads and installs it.
 
 | Sheets | PDF |
 | --- | --- |
@@ -40,6 +41,8 @@ The app's own menus are in Thai.
 2. Open it and press **ติดตั้ง** (Install).
 
 It needs Windows 10 or 11 with Microsoft Edge. It does not need administrator rights or Node.js. To remove it, go to Settings > Apps. Your documents are kept.
+
+From version 1.1.0 on, the installed app asks GitHub every few hours whether there is a new version. It sends nothing about you or your files, and checks the downloaded installer against the checksum GitHub lists before opening it. To turn this off, press <kbd>Ctrl</kbd>+<kbd>K</kbd> and choose **ปิดการเช็กรุ่นใหม่เอง**. Version 1.0.0 has no update button, so download 1.1.0 by hand once.
 
 ![The installer: a pen traces the letter ก while files are copied](docs/images/setup.png)
 
@@ -64,7 +67,14 @@ It needs Windows 10 or 11 with Microsoft Edge. It does not need administrator ri
 <details>
 <summary><b>Sheets (.xlsx, .csv)</b></summary>
 
-- Formulas, number formats, borders, merged cells, frozen panes, sorting
+- More than 400 functions, with hints while you type, named ranges, and arrows that show which cells a formula uses
+- Charts: column, bar, line, area, pie, doughnut, scatter, radar and combined
+- Tables with styles and a totals row, filters, multi-level sorting, subtotals and grouped rows
+- Conditional formatting: rules, data bars, color scales and icon sets
+- Data validation with drop-down lists, goal seek, text to columns, removing duplicates
+- Summary tables made of live formulas, by row and column
+- Pictures, notes, links, cell styles, frozen panes, sheet protection
+- Page setup: print area, page breaks, repeated titles, headers and footers, fit to page
 - Thai dates in the Buddhist era and amounts written out in Thai
 - Export to PDF and CSV
 
@@ -82,7 +92,8 @@ It needs Windows 10 or 11 with Microsoft Edge. It does not need administrator ri
 
 - The older `.doc` and `.xls` formats are not supported.
 - Documents: no spell check, charts, SmartArt or picture cropping. One header set is used for the whole document.
-- Sheets: a workbook with charts, pictures, PivotTables or macros is saved as a copy only, because those parts would be lost.
+- Sheets: no PivotTables (summary tables take their place), macros, slicers, sparklines or shapes. A workbook that has them is saved as a copy only, because those parts would be lost.
+- Sheets: formulas that name table columns are saved as plain cell ranges. `AGGREGATE`, `GROUPBY` and `PIVOTBY` do not work.
 - PDF: password-protected files are read-only, and form filling is not supported.
 
 ## Development
@@ -107,6 +118,7 @@ npm start
 ```sh
 npm run build            # dist/KradatSetup.exe
 npm run test:installer   # installs, updates and removes it in Windows Sandbox
+npm run test:update      # updates an installed copy from inside the app, also in the sandbox
 ```
 
 **Change the Rust engine** in WSL (Ubuntu) with Rust, the `wasm32-unknown-unknown` target and `wasm-bindgen-cli` in the version listed in `core/Cargo.lock`:

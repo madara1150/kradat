@@ -13,6 +13,8 @@ pub mod sheet;
 mod tests;
 #[cfg(test)]
 mod tests_word;
+#[cfg(test)]
+mod tests_sheet;
 pub mod thai;
 pub mod xml;
 
@@ -327,14 +329,47 @@ impl Sheet {
     pub fn csv(&self, s: u32) -> String {
         self.b.csv(s)
     }
-    pub fn pdf(&self, s: u32, landscape: bool, title: &str) -> R<Vec<u8>> {
-        pdfgen::write(&self.b.pages(s, landscape), title, &|_| None).map_err(err)
+    /// Sheets as one PDF. `now` is the date and time that headers show.
+    pub fn pdf(&self, sheets: &[u32], title: &str, now: &str) -> R<Vec<u8>> {
+        let mut pages = vec![];
+        for s in sheets {
+            for (w, h, mut items) in self.b.pages(*s, title, now) {
+                // Picture numbers repeat from sheet to sheet.
+                for i in &mut items {
+                    if let layout::Item::Obj { id, .. } = i {
+                        *id += (*s as usize) << 20;
+                    }
+                }
+                pages.push((w, h, items));
+            }
+        }
+        pdfgen::write(&pages, title, &|i| self.b.pic((i >> 20) as u32, (i & 0xf_ffff) as u32).map(|b| (i, b))).map_err(err)
+    }
+    pub fn page_count(&self, s: u32) -> usize {
+        self.b.pages(s, "", "").len()
+    }
+    pub fn extra(&self, s: u32) -> String {
+        self.b.extra(s).to_string()
+    }
+    pub fn ask(&mut self, name: &str, s: u32, r: &[i32], v: &str) -> R<String> {
+        self.b.ask(name, s, rng(r), &parse(v)).map(|v| v.to_string()).map_err(err)
+    }
+    pub fn chart(&self, s: u32, id: u32, w: f32, h: f32) -> String {
+        self.b.chart_view(s, id, w, h)
+    }
+    pub fn pic(&self, s: u32, id: u32) -> Option<Vec<u8>> {
+        self.b.pic(s, id).map(|b| b.to_vec())
+    }
+    pub fn add_pic(&mut self, s: u32, bytes: Vec<u8>, at: &[f64]) -> R<u32> {
+        let g = |i: usize| at.get(i).copied().unwrap_or(0.0);
+        let size = (at.len() > 5).then(|| [g(4), g(5)]);
+        self.b.pic_add(s, bytes, [g(0).max(1.0), g(1).max(1.0), g(2), g(3)], size).map_err(err)
     }
     pub fn info(&self) -> String {
         self.b.info().to_string()
     }
-    pub fn view(&self, s: u32, r: &[i32]) -> R<String> {
-        self.b.view(s, rng(r)).map(|v| v.to_string()).map_err(err)
+    pub fn view(&self, s: u32, r: &[i32], skip: bool) -> R<String> {
+        self.b.view(s, rng(r), skip).map(|v| v.to_string()).map_err(err)
     }
     pub fn sizes(&self, s: u32, rows: bool, a: i32, b: i32) -> Vec<f64> {
         self.b.sizes(s, rows, a, b)
@@ -352,7 +387,7 @@ impl Sheet {
         self.b.stats(s, rng(r)).to_string()
     }
     pub fn find(&self, s: u32, q: &str) -> String {
-        json!(self.b.find(s, q)).to_string()
+        json!(self.b.find(s, &parse(q))).to_string()
     }
 }
 

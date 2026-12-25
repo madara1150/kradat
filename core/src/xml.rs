@@ -137,7 +137,7 @@ fn entity(name: &str) -> Option<char> {
     })
 }
 
-fn unescape(s: &str) -> String {
+pub fn unesc(s: &str) -> String {
     let mut o = String::new();
     let mut rest = s;
     while let Some(i) = rest.find('&') {
@@ -174,7 +174,7 @@ pub fn parse(src: &[u8]) -> Result<El, String> {
             let a = a.map_err(|e| bad(e.to_string()))?;
             out.attrs.push((
                 a.key.as_ref().to_string(),
-                unescape(&a.value),
+                unesc(&a.value),
             ));
         }
         Ok(out)
@@ -203,7 +203,7 @@ pub fn parse(src: &[u8]) -> Result<El, String> {
                 let e = stack.pop().unwrap();
                 stack.last_mut().ok_or_else(|| bad("แท็กปิดเกิน".into()))?.kids.push(X::El(e));
             }
-            Event::Text(t) => push_text(&mut stack, &unescape(&t)),
+            Event::Text(t) => push_text(&mut stack, &unesc(&t)),
             Event::CData(t) => push_text(&mut stack, &t),
             Event::GeneralRef(g) => {
                 let n = g.to_string();

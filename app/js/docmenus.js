@@ -1,40 +1,12 @@
 // The document editor's ribbon, menus and dialogs. Mixed into DocEd.
 import { K, J, draw, errText, isReal, localFamilies, useLocal, openLocalFonts, canLocal } from './core.js';
 import { h, tb, gap, icon, menu, pop, closePop, colors, tiles, pic, PALETTE, MARKS, toast, dialog, field, input, select, clamp } from './ui.js';
+import { OK, hex, num, swatch, form } from './forms.js';
 import { CM, FONTS, SIZES, STYLE_TH, SYMBOLS, PAPER, MARGINS, THAI_DAYS, THAI_MONTHS, BULLETS, NUMBERS, LEVELS, UNDERLINES, SHAPES, SHAPE_TH, TEXTBOX, WORDART, EQUATIONS, MATH_SIGNS, WATERMARKS, PAGE_COLORS, THEMES, STYLE_SETS, SPACINGS, TABLE_STYLES, COVERS } from './docdata.js';
 
 const TABS = [['home', 'หน้าแรก'], ['insert', 'แทรก'], ['design', 'ออกแบบ'], ['layout', 'เค้าโครง'], ['refs', 'การอ้างอิง'], ['mail', 'การส่งจดหมาย'], ['review', 'รีวิว'], ['view', 'มุมมอง'], ['thai', 'ภาษาไทย'], ['table', 'ตาราง'], ['obj', 'รูปร่าง']];
-const OK = [['ยกเลิก', null], ['ใช้', true, 'primary']];
 const AL = [['left', 'ชิดซ้าย'], ['center', 'กึ่งกลาง'], ['right', 'ชิดขวา']];
-const hex = c => c ? c.slice(1).toUpperCase() : null;
-const num = v => { const x = parseFloat(K.thai_tool('arabicdigits', String(v)).replace(/,/g, '')); return Number.isFinite(x) ? x : null; };
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-const swatch = c => h('i.sw', { style: `background:${c}` });
-
-/** A dialog of fields. rows: [key, label, kind, value, options], ['', label, 'pair', [row, row]], or a node. Resolves to the values, or null. */
-async function form(title, rows, buttons = OK) {
-  const get = {};
-  const one = ([key, label, kind, val, o = {}]) => {
-    let e;
-    if (kind === 'sel') { e = select(o.opts, String(val)); get[key] = () => e.value; }
-    else if (kind === 'area') { e = h('textarea.f', { value: val || '', rows: o.rows || 4, placeholder: o.hint || '' }); get[key] = () => e.value; }
-    else if (kind === 'color') { e = h('input.f', { type: 'color', value: '#' + (val || '000000') }); get[key] = () => hex(e.value); }
-    else if (kind === 'num') {
-      const u = o.unit || 1, was = val == null ? '' : String(+(val / u).toFixed(2));
-      e = input(was, { inputMode: 'decimal', placeholder: o.hint || '' });
-      get[key] = () => { if (e.value === was) return val ?? null; const x = num(e.value); return x == null ? null : clamp(x * u, o.min ?? 0, o.max ?? 2000); };
-    } else { e = input(val || '', { placeholder: o.hint || '', ...(o.list && { list: o.list }) }); get[key] = () => e.value; }
-    e.setAttribute('aria-label', label || o.label || ''); e.autofocus = !!o.first; return e;
-  };
-  const body = rows.filter(Boolean).map(r => {
-    if (!Array.isArray(r)) return r;
-    if (r[2] === 'check') { const e = h('input', { type: 'checkbox', checked: !!r[3] }); get[r[0]] = () => e.checked; return h('label.ck', {}, e, r[1]); }
-    if (r[2] === 'pair') return field(r[1], h('div.two', {}, r[3].map(one)));
-    const e = one(r); return r[2] === 'area' && !r[1] ? e : field(r[1], e);
-  });
-  const v = await dialog(title, body, buttons);
-  return v == null ? null : { $: v, ...Object.fromEntries(Object.entries(get).map(([k, f]) => [k, f()])) };
-}
 
 function csv(s) {
   const sep = ['\t', ';', ','].map(c => [c, s.split('\n')[0].split(c).length]).sort((a, b) => b[1] - a[1])[0][0], out = [[]];

@@ -4,6 +4,7 @@ import { h, icon, kindIcon, menu, closePop, toast, dialog, input } from './ui.js
 import { DocEd } from './doc.js';
 import { SheetEd } from './sheet.js';
 import { PdfEd } from './pdf.js';
+import { updates, updateCommands } from './update.js';
 
 const $ = id => document.getElementById(id);
 const TYPES = {
@@ -40,9 +41,10 @@ const app = {
     clearTimeout(ed.draftT);
     ed.draftT = setTimeout(() => this.draft(ed), ed.kind === 'pdf' ? 6000 : 3000);
   },
+  /** Returns true when the work is kept. */
   async draft(ed) {
-    if (!ed.dirty || !this.eds.includes(ed)) return;
-    try { await tx('drafts', 'readwrite', o => o.put({ id: ed.id, win: WIN, name: ed.name, ext: ed.ext, time: Date.now(), bytes: ed.bytes() })); } catch (e) { console.warn('เก็บฉบับร่างไม่ได้', e); }
+    if (!ed.dirty || !this.eds.includes(ed)) return false;
+    try { await tx('drafts', 'readwrite', o => o.put({ id: ed.id, win: WIN, name: ed.name, ext: ed.ext, time: Date.now(), bytes: ed.bytes() })); return true; } catch (e) { console.warn('เก็บฉบับร่างไม่ได้', e); return false; }
   },
   undraft(ed) { clearTimeout(ed.draftT); return tx('drafts', 'readwrite', o => o.delete(ed.id)).catch(() => {}); },
 
@@ -223,7 +225,7 @@ dark.addEventListener('change', applyTheme);
 function commands() {
   const e = app.cur, c = (label, fn, key) => ({ label, fn, key });
   return [...(e ? [c('บันทึก', () => app.save(e), 'Ctrl+S'), c('บันทึกเป็น', () => app.save(e, true), 'Ctrl+Shift+S'), c('พิมพ์', () => app.print(e), 'Ctrl+P'), ...e.exports().map(x => c('ส่งออก: ' + x.label, x.fn)), ...e.commands()] : []),
-    c('เปิดไฟล์', () => app.open(), 'Ctrl+O'), c('เอกสารใหม่', () => app.create('doc')), c('ตารางใหม่', () => app.create('sheet')), c('ธีมสว่าง', () => theme('light')), c('ธีมมืด', () => theme('dark')), c('ธีมตามเครื่อง', () => theme('auto')), ...app.eds.map(x => c('ไปที่: ' + x.name, () => app.show(x)))];
+    c('เปิดไฟล์', () => app.open(), 'Ctrl+O'), c('เอกสารใหม่', () => app.create('doc')), c('ตารางใหม่', () => app.create('sheet')), c('ธีมสว่าง', () => theme('light')), c('ธีมมืด', () => theme('dark')), c('ธีมตามเครื่อง', () => theme('auto')), ...updateCommands(), ...app.eds.map(x => c('ไปที่: ' + x.name, () => app.show(x)))];
 }
 function palette() {
   if (document.querySelector('dialog')) return;
@@ -284,11 +286,11 @@ applyTheme();
 try {
   await start();
   $('load').remove(); wire(); app.show(null);
-  window.kradat = app;
+  window.kradat = app; updates(app, $('up'));
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(async () => {
     // Files of the first visit were loaded before the worker was there: store them now.
     const c = await caches.open('kradat'), have = new Set((await c.keys()).map(r => r.url));
-    const used = [new URL('./', location).href, ...performance.getEntriesByType('resource').map(r => r.name).filter(u => u.startsWith(location.origin))];
+    const used = [new URL('./', location).href, ...performance.getEntriesByType('resource').map(r => r.name).filter(u => u.startsWith(location.origin) && !u.startsWith(location.origin + '/update'))];
     await c.addAll([...new Set(used)].filter(u => !have.has(u)));
   }).catch(e => console.warn('เก็บไว้ใช้ออฟไลน์ไม่ได้', e));
 } catch (e) { console.error(e); $('load').textContent = 'เปิดโปรแกรมไม่สำเร็จ: ' + errText(e); }

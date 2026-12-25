@@ -10,6 +10,18 @@ use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::rc::Rc;
 
+pub mod chart;
+pub mod extra;
+mod names;
+mod print;
+#[cfg(test)]
+pub use print::header;
+mod tools;
+mod xlsx;
+use extra::{Extras, SheetX, R4};
+
+type Parts = std::collections::BTreeMap<String, Rc<Vec<u8>>>;
+
 /// Day-first dates, as Thai users type them.
 const LOCALE: &str = "en-GB";
 const TZ: &str = "Asia/Bangkok";
@@ -21,9 +33,23 @@ pub struct Book {
     baht: HashMap<(u32, i32, i32), String>,
     /// Things in the opened file that saving would drop.
     pub lost: Vec<&'static str>,
+    ex: Rc<Extras>,
+    /// Extras of a sheet that has none.
+    none: SheetX,
+    /// One entry for each thing the user did, however many changes the engine made of it.
+    steps: Vec<Step>,
+    undone: Vec<(usize, Step)>,
+    count: u64,
+    pub show_formulas: bool,
 }
 
-fn area(s: u32, r: [i32; 4]) -> Area {
+/// Where the engine's name mark and the extras stood before (or, once undone, after) a step.
+struct Step {
+    mark: String,
+    ex: Rc<Extras>,
+}
+
+fn area(s: u32, r: R4) -> Area {
     Area { sheet: s, row: r[0], column: r[1], height: r[2] - r[0] + 1, width: r[3] - r[1] + 1 }
 }
 
@@ -156,7 +182,7 @@ fn buddhist_input(s: &str) -> Option<String> {
 
 impl Book {
     fn wrap(um: UserModel<'static>, lost: Vec<&'static str>) -> Book {
-        let mut b = Book { um, clip: None, baht: HashMap::new(), lost };
+        let mut b = Book { um, clip: None, baht: HashMap::new(), lost, ex: Rc::default(), none: SheetX { page: extra::Page { fit: Some([1, 0]), ..Default::default() }, ..Default::default() }, steps: vec![], undone: vec![], count: 0, show_formulas: false };
         b.recalc();
         b
     }
@@ -166,23 +192,40 @@ impl Book {
     }
 
     pub fn open(bytes: &[u8], name: &str) -> Result<Book, String> {
-        let parts = docx::unzip(bytes)?;
-        let mut lost = vec![];
-        let any = |p: &str| parts.keys().any(|k| k.starts_with(p));
-        for (p, n) in [("xl/charts", "กราฟ"), ("xl/media", "รูปภาพ"), ("xl/pivot", "ตารางสรุป (Pivot)"), ("xl/vba", "มาโคร"), ("xl/comments", "ความคิดเห็น"), ("xl/slicers", "ตัวแบ่งส่วนข้อมูล"), ("xl/tables", "รูปแบบตาราง")] {
-            if any(p) {
-                lost.push(n);
+        let mut parts = docx::unzip(bytes)?;
+        // The engine cannot follow notes written with a full path; they are read here anyway.
+        let mut own = false;
+        let plain = parts.clone();
+        for (_, v) in parts.iter_mut().filter(|p| p.0.starts_with("xl/worksheets/_rels/")) {
+            let Ok(mut x) = crate::xml::parse(v) else { continue };
+            let n = x.kids.len();
+            x.kids.retain(|r| !matches!(r, crate::xml::X::El(e) if e.attr("Type").is_some_and(|t| t.ends_with("/comments"))));
+            if x.kids.len() != n {
+                own = true;
+                *v = Rc::new(x.xml().into_bytes());
             }
         }
-        for (tag, n) in [("<dataValidation", "รายการให้เลือกในช่อง"), ("<autoFilter", "ตัวกรอง"), ("<sheetProtection", "การป้องกันแผ่นงาน"), ("<headerFooter", "หัว/ท้ายกระดาษ"), ("<pageSetup", "ค่าการพิมพ์")] {
-            if parts.iter().any(|(k, v)| k.starts_with("xl/worksheets/") && v.windows(tag.len()).any(|w| w == tag.as_bytes())) {
-                lost.push(n);
-            }
-        }
+        let packed;
+        let bytes = if names::encode_parts(&mut parts) | own {
+            packed = docx::zip_parts(&parts)?;
+            &packed[..]
+        } else {
+            bytes
+        };
         let wb = load_from_xlsx_bytes(bytes, name, LOCALE, TZ).map_err(|e| format!("เปิดตารางไม่ได้: {e}"))?;
         let mut m = Model::from_workbook(wb, "en")?;
         m.evaluate();
-        Ok(Self::wrap(UserModel::from_model(m), lost))
+        let mut b = Self::wrap(UserModel::from_model(m), vec![]);
+        let sheets = b.sheet_list();
+        let (ex, lost) = {
+            let size = |s: usize, rows: bool, i: i32| b.sizes(s as u32, rows, i, i)[0];
+            let theme = |n: &str| b.theme_color(n);
+            xlsx::read(&plain, &xlsx::Env { sheets: &sheets, size: &size, theme: &theme })
+        };
+        b.ex = Rc::new(ex);
+        b.lost = lost;
+        b.settle_filters();
+        Ok(b)
     }
 
     pub fn open_csv(text: &str) -> Result<Book, String> {
@@ -264,12 +307,9 @@ impl Book {
 
     pub fn save(&self) -> Result<Vec<u8>, String> {
         let cur = save_xlsx_to_writer(self.um.get_model(), std::io::Cursor::new(Vec::new())).map_err(|e| format!("บันทึกไม่ได้: {e}"))?;
-        let bytes = cur.into_inner();
-        if self.baht.is_empty() {
-            return Ok(bytes);
-        }
+        let mut parts = docx::unzip(&cur.into_inner())?;
+        names::decode_parts(&mut parts);
         // Store the real BAHTTEXT text, so other programs show it before they recalculate.
-        let mut parts = docx::unzip(&bytes)?;
         for ((s, r, c), t) in &self.baht {
             let path = format!("xl/worksheets/sheet{}.xml", s + 1);
             let Some(x) = parts.get(&path) else { continue };
@@ -287,7 +327,19 @@ impl Book {
             let new = format!("{head} t=\"str\"><f>{f}</f><v>{}</v>", crate::xml::esc(t));
             parts.insert(path, Rc::new([&x[..a], &new, &x[e..]].concat().into_bytes()));
         }
+        let cells = xlsx::Cells {
+            text: &|s, r, c| self.text(s, r, c),
+            formula: &|s, r, c| self.content(s, r, c),
+            data: &|c| self.chart_data(c),
+            tab: &|id| self.um.get_worksheets_properties().iter().find(|p| p.sheet_id == id).and_then(|p| self.color(&p.color)),
+        };
+        xlsx::write(&mut parts, &self.ex, &self.sheet_list(), &cells)?;
         docx::zip_parts(&parts)
+    }
+
+    /// What was typed in a cell.
+    pub fn content(&self, s: u32, r: i32, c: i32) -> String {
+        names::decode(&self.um.get_cell_content(s, r, c).unwrap_or_default())
     }
 
     pub fn text(&self, s: u32, r: i32, c: i32) -> String {
@@ -317,6 +369,17 @@ impl Book {
     }
 
     pub fn input(&mut self, s: u32, r: i32, c: i32, text: &str) -> Result<(), String> {
+        self.guard("input", s, [r, c, r, c])?;
+        self.step(|b| {
+            b.put(s, r, c, text)?;
+            b.fix_tables(s, [r, c, r, c])
+        })?;
+        self.recalc();
+        Ok(())
+    }
+
+    /// Write one cell the way a Thai user types it.
+    fn put(&mut self, s: u32, r: i32, c: i32, text: &str) -> Result<(), String> {
         let t = text.trim();
         // ๑๒๓ typed as a number is a number.
         let plain = thai::to_arabic_digits(t);
@@ -330,9 +393,12 @@ impl Book {
                 self.um.update_range_style(&area(s, [r, c, r, c]), "num_fmt", THAI_DATE)?;
             }
         } else {
-            self.um.set_user_input(s, r, c, &v)?;
+            // The engine breaks on XNPV with two values instead of three.
+            if v.starts_with('=') && tools::short_xnpv(&v) {
+                return Err("XNPV ต้องมีครบ 3 ค่า: อัตรา, จำนวนเงิน, วันที่".into());
+            }
+            self.um.set_user_input(s, r, c, &if v.starts_with('=') { names::encode(&v) } else { v })?;
         }
-        self.recalc();
         Ok(())
     }
 
@@ -346,7 +412,13 @@ impl Book {
                     _ => 2.0,
                 };
                 let c = if matches!(b.color, Color::None) { "#000000".into() } else { self.um.resolve_color(&b.color) };
-                json!([w, c])
+                let dash = match b.style {
+                    BorderStyle::Dotted => 1,
+                    BorderStyle::Double => 3,
+                    BorderStyle::MediumDashed | BorderStyle::MediumDashDot | BorderStyle::MediumDashDotDot | BorderStyle::SlantDashDot => 2,
+                    _ => 0,
+                };
+                json!([w, c, dash])
             })
         };
         let al = st.alignment.clone().unwrap_or_default();
@@ -359,13 +431,53 @@ impl Book {
         })
     }
 
-    pub fn view(&self, s: u32, r: [i32; 4]) -> Result<Value, String> {
+    /// Cells of a block for the screen. `skip` leaves hidden rows out; "rows" tells which are there.
+    pub fn view(&self, s: u32, r: [i32; 4], skip: bool) -> Result<Value, String> {
         let mut styles: Vec<(Style, Value)> = vec![];
         let mut cells = vec![];
-        for row in r[0]..=r[2] {
+        let mut marks = vec![];
+        let x = self.x(s);
+        let hidden = if skip { self.hidden_rows(s) } else { Default::default() };
+        let rows: Vec<i32> = (r[0]..=r[2]).filter(|r| !hidden.contains(r)).collect();
+        for &row in &rows {
             for col in r[1]..=r[3] {
-                let st = self.um.get_cell_style(s, row, col)?;
-                let t = self.styled_text(s, row, col, Some(&st));
+                let e = self.um.get_extended_cell_style(s, row, col)?;
+                let mut st = e.style;
+                self.dress(s, row, col, &mut st);
+                let mut t = if self.show_formulas { self.content(s, row, col) } else { self.styled_text(s, row, col, Some(&st)) };
+                let mut m = serde_json::Map::new();
+                if let Some(i) = &e.icon {
+                    m.insert("ic".into(), serde_json::from_str(&layout::items_json(&print::icon_items(i, 1, 1, &self.color(&i.color).unwrap_or_default()))).unwrap_or_default());
+                    if !i.show_value {
+                        t.clear();
+                    }
+                }
+                if let Some(q) = &e.rating {
+                    let i = ironcalc_base::cf_types::CfIcon { icon: q.icon.clone(), color: q.color.clone(), show_value: true };
+                    m.insert("ic".into(), serde_json::from_str(&layout::items_json(&print::icon_items(&i, q.count, q.max, &self.color(&q.color).unwrap_or_default()))).unwrap_or_default());
+                    m.insert("icn".into(), json!(q.max));
+                    if !q.show_value {
+                        t.clear();
+                    }
+                }
+                if let Some(d) = &e.data_bar {
+                    m.insert("bar".into(), json!([d.value, d.axis_position, self.color(&d.positive_color), self.color(&d.negative_color), d.is_gradient]));
+                    if !d.show_value {
+                        t.clear();
+                    }
+                }
+                if x.notes.contains_key(&(row, col)) {
+                    m.insert("note".into(), json!(1));
+                }
+                if self.um.get_cell_link(s, row, col).ok().flatten().is_some() {
+                    m.insert("link".into(), json!(1));
+                }
+                if let Some(f) = x.fx.get(&(row, col)).filter(|f| f.indent > 0 || f.rot > 0) {
+                    m.insert("fx".into(), json!([f.indent, f.rot]));
+                }
+                if !m.is_empty() {
+                    marks.push(json!([row, col, m]));
+                }
                 let i = match styles.iter().position(|x| x.0 == st) {
                     Some(i) => i,
                     None => {
@@ -374,23 +486,34 @@ impl Book {
                         styles.len() - 1
                     }
                 };
-                let num = !t.is_empty() && !self.baht.contains_key(&(s, row, col)) && matches!(self.um.get_cell_type(s, row, col), Ok(ironcalc_base::types::CellType::Number));
+                let num = !t.is_empty() && !self.show_formulas && !self.baht.contains_key(&(s, row, col)) && matches!(self.um.get_cell_type(s, row, col), Ok(ironcalc_base::types::CellType::Number));
                 cells.push(json!([t, i, num as u8]));
             }
         }
         let merges: Vec<Value> = self.um.get_merged_cells(s)?.iter().map(|m| json!([m.row, m.column, m.row + m.height - 1, m.column + m.width - 1])).collect();
-        Ok(json!({"r": r, "cells": cells, "styles": styles.into_iter().map(|s| s.1).collect::<Vec<_>>(), "merges": merges}))
+        Ok(json!({"r": r, "rows": rows, "cells": cells, "styles": styles.into_iter().map(|s| s.1).collect::<Vec<_>>(), "merges": merges, "marks": marks}))
     }
 
-    /// Sizes for a span of rows or columns, in pixels.
+    /// Sizes for a span of rows or columns, in pixels; 0 for hidden ones.
     pub fn sizes(&self, s: u32, rows: bool, a: i32, b: i32) -> Vec<f64> {
-        (a..=b).map(|i| if rows { self.um.get_row_height(s, i) } else { self.um.get_column_width(s, i) }.unwrap_or(25.0)).collect()
+        let Ok(w) = self.um.get_model().workbook.worksheet(s) else { return vec![] };
+        if rows {
+            let mut v = vec![25.0; (b - a + 1).max(0) as usize];
+            for r in w.rows.iter().filter(|r| r.r >= a && r.r <= b) {
+                v[(r.r - a) as usize] = if r.hidden { 0.0 } else { self.um.get_row_height(s, r.r).unwrap_or(25.0) };
+            }
+            return v;
+        }
+        (a..=b).map(|i| if w.cols.iter().any(|c| c.hidden && c.min <= i && c.max >= i) { 0.0 } else { self.um.get_column_width(s, i).unwrap_or(90.0) }).collect()
     }
 
     pub fn info(&self) -> Value {
         json!({
-            "sheets": self.um.get_worksheets_properties().iter().enumerate().map(|(i, p)| json!({"name": p.name, "hidden": p.state != "visible", "dim": self.dim(i as u32), "frozen": [self.um.get_frozen_rows_count(i as u32).unwrap_or(0), self.um.get_frozen_columns_count(i as u32).unwrap_or(0)], "grid": self.um.get_show_grid_lines(i as u32).unwrap_or(true)})).collect::<Vec<_>>(),
-            "undo": self.um.can_undo(), "redo": self.um.can_redo(), "lost": self.lost,
+            "sheets": self.um.get_worksheets_properties().iter().enumerate().map(|(i, p)| {
+                let i = i as u32;
+                json!({"name": p.name, "id": p.sheet_id, "color": self.color(&p.color), "hidden": p.state != "visible", "locked": self.x(i).protect.is_some(), "dim": self.dim(i), "frozen": [self.um.get_frozen_rows_count(i).unwrap_or(0), self.um.get_frozen_columns_count(i).unwrap_or(0)], "grid": self.um.get_show_grid_lines(i).unwrap_or(true)})
+            }).collect::<Vec<_>>(),
+            "undo": !self.steps.is_empty(), "redo": !self.undone.is_empty(), "lost": self.lost, "formulas": self.show_formulas,
         })
     }
 
@@ -400,10 +523,11 @@ impl Book {
 
     pub fn cell(&self, s: u32, r: i32, c: i32) -> Value {
         let st = self.um.get_cell_style(s, r, c).unwrap_or_default();
-        json!({"content": self.um.get_cell_content(s, r, c).unwrap_or_default(), "text": self.text(s, r, c), "style": self.style_json(&st)})
+        json!({"content": self.content(s, r, c), "text": self.text(s, r, c), "style": self.style_json(&st)})
     }
 
-    pub fn op(&mut self, name: &str, s: u32, r: [i32; 4], v: &Value) -> Result<Value, String> {
+    /// The engine's own operations; `tools.rs` holds the rest.
+    fn basic(&mut self, name: &str, s: u32, r: [i32; 4], v: &Value) -> Result<Option<Value>, String> {
         let a = area(s, r);
         let sv = v.as_str().unwrap_or("");
         let um = &mut self.um;
@@ -413,21 +537,50 @@ impl Book {
             "clearall" => um.range_clear_all(&a)?,
             "clearfmt" => um.range_clear_formatting(&a)?,
             "style" => {
-                let (k, x) = (v[0].as_str().unwrap_or(""), v[1].as_str().unwrap_or(""));
-                um.update_range_style(&a, k, x)?;
+                let one = [v.clone()];
+                for p in if v[0].is_array() { v.as_array().map_or(&one[..], |v| &v[..]) } else { &one[..] } {
+                    um.update_range_style(&a, p[0].as_str().unwrap_or(""), p[1].as_str().unwrap_or(""))?;
+                }
             }
             "border" => {
-                let b: BorderArea = serde_json::from_value(json!({"item": {"style": v[1].as_str().unwrap_or("thin"), "color": {"Rgb": "#000000"}}, "type": v[0]}))
-                    .or_else(|_| serde_json::from_value(json!({"item": {"style": "thin", "color": "#000000"}, "type": v[0]})))
-                    .map_err(|e| e.to_string())?;
+                let color = v[2].as_str().unwrap_or("#000000");
+                let b: BorderArea = serde_json::from_value(json!({"item": {"style": v[1].as_str().unwrap_or("thin"), "color": color}, "type": v[0]})).map_err(|e| e.to_string())?;
                 um.set_area_with_border(&a, &b)?;
             }
-            "merge" => um.merge_cells(&a)?,
+            "merge" | "mergecenter" | "mergeacross" => {
+                let across = name == "mergeacross";
+                // Asked to go on although several cells hold something: only the first of each merged cell stays.
+                if v.as_bool() == Some(true) {
+                    let from = if across { r[0]..=r[2] } else { r[0]..=r[0] };
+                    if r[3] > r[1] {
+                        for i in from {
+                            um.range_clear_contents(&area(s, [i, r[1] + 1, i, r[3]]))?;
+                        }
+                    }
+                    if !across && r[2] > r[0] {
+                        um.range_clear_contents(&area(s, [r[0] + 1, r[1], r[2], r[3]]))?;
+                    }
+                }
+                match name {
+                    "merge" => um.merge_cells(&a)?,
+                    "mergecenter" => um.merge_cells_center(&a)?,
+                    _ => um.merge_cells_across(&a)?,
+                }
+            }
             "unmerge" => um.unmerge_cells(&a)?,
-            "insrow" => um.insert_rows(s, r[0], a.height)?,
-            "inscol" => um.insert_columns(s, r[1], a.width)?,
-            "delrow" => um.delete_rows(s, r[0], a.height)?,
-            "delcol" => um.delete_columns(s, r[1], a.width)?,
+            "insrow" | "inscol" | "delrow" | "delcol" => {
+                let rows = name.ends_with("row");
+                let n = if rows { a.height } else { a.width };
+                match name {
+                    "insrow" => um.insert_rows(s, r[0], n)?,
+                    "inscol" => um.insert_columns(s, r[1], n)?,
+                    "delrow" => um.delete_rows(s, r[0], n)?,
+                    _ => um.delete_columns(s, r[1], n)?,
+                }
+                self.shift(s, extra::Shift { rows, at: if rows { r[0] } else { r[1] }, n: if name.starts_with("ins") { n } else { -n } });
+            }
+            "hiderow" | "showrow" => um.set_rows_hidden(s, r[0], r[2], name == "hiderow")?,
+            "hidecol" | "showcol" => um.set_columns_hidden(s, r[1], r[3], name == "hidecol")?,
             "colw" => um.set_columns_width(s, r[1], r[3], v.as_f64().unwrap_or(90.0).clamp(8.0, 1500.0))?,
             "rowh" => um.set_rows_height(s, r[0], r[2], v.as_f64().unwrap_or(25.0).clamp(8.0, 600.0))?,
             "freeze" => {
@@ -439,12 +592,13 @@ impl Book {
                 um.set_frozen_columns_count(s, 0)?;
             }
             "grid" => um.set_show_grid_lines(s, v.as_bool().unwrap_or(true))?,
-            "undo" => um.undo()?,
-            "redo" => um.redo()?,
             "addsheet" => um.new_sheet()?,
-            "delsheet" => um.delete_sheet(s)?,
             "dupsheet" => um.duplicate_sheet(s)?,
-            "rename" => um.rename_sheet(s, sv)?,
+            "delsheet" => um.delete_sheet(s)?,
+            "movesheet" => um.move_sheet(s, v.as_u64().unwrap_or(0) as u32)?,
+            "hidesheet" => um.hide_sheet(s)?,
+            "showsheet" => um.unhide_sheet(s)?,
+            "sheetcolor" => um.set_sheet_color(s, &if sv.is_empty() { Color::None } else { Color::Rgb(sv.into()) })?,
             "filldown" => um.auto_fill_rows(&a, v.as_i64().unwrap_or(0) as i32)?,
             "fillright" => um.auto_fill_columns(&a, v.as_i64().unwrap_or(0) as i32)?,
             "copy" | "cut" => {
@@ -462,17 +616,30 @@ impl Book {
                 }
                 let t = t.join("\n");
                 self.clip = Some((t.clone(), c, name == "cut"));
-                return Ok(json!(t));
+                return Ok(Some(json!(t)));
             }
             "paste" => {
                 let own = self.clip.clone().filter(|c| c.0 == sv.replace("\r\n", "\n").trim_end_matches('\n'));
                 match own {
                     Some((_, c, cut)) => {
-                        self.select(s, [r[0], r[1], r[0], r[1]])?;
                         let data: ClipboardData = serde_json::from_value(c["data"].clone()).map_err(|e| e.to_string())?;
                         let g = |i: usize| c["range"][i].as_i64().unwrap_or(1) as i32;
+                        let from = [g(0), g(1), g(2), g(3)];
                         let src = c["sheet"].as_u64().unwrap_or(0) as u32;
-                        self.um.paste_from_clipboard(src, (g(0), g(1), g(2), g(3)), &data, cut)?;
+                        let (h, w) = (from[2] - from[0] + 1, from[3] - from[1] + 1);
+                        // A selection that is a whole number of copies is filled with them, as in Excel.
+                        let (th, tw) = (r[2] - r[0] + 1, r[3] - r[1] + 1);
+                        let fits = !cut && th % h == 0 && tw % w == 0 && th as i64 * tw as i64 <= 200_000;
+                        let (nh, nw) = if fits { (th / h, tw / w) } else { (1, 1) };
+                        self.um.pause_evaluation();
+                        for i in 0..nh * nw {
+                            let (y, x) = (r[0] + i / nw * h, r[1] + i % nw * w);
+                            self.select(s, [y, x, y, x])?;
+                            self.um.paste_from_clipboard(src, (from[0], from[1], from[2], from[3]), &data, cut)?;
+                            self.paste_extras(src, from, s, [y, x], cut);
+                        }
+                        self.um.resume_evaluation();
+                        self.um.evaluate();
                         if cut {
                             self.clip = None;
                         }
@@ -483,21 +650,20 @@ impl Book {
                     }
                 }
             }
-            "sort" => self.sort(s, r, v[0].as_i64().unwrap_or(r[1] as i64) as i32, v[1].as_bool().unwrap_or(false))?,
             "sum" => {
                 // Total under or beside the selection.
+                let f = if sv.is_empty() { "SUM" } else { sv };
                 let (row, col, f) = if a.height > 1 || a.width == 1 {
-                    (r[2] + 1, r[1], format!("=SUM({}{}:{}{})", col_name(r[1]), r[0], col_name(r[1]), r[2]))
+                    (r[2] + 1, r[1], format!("={f}({}{}:{}{})", col_name(r[1]), r[0], col_name(r[1]), r[2]))
                 } else {
-                    (r[0], r[3] + 1, format!("=SUM({}{}:{}{})", col_name(r[1]), r[0], col_name(r[3]), r[0]))
+                    (r[0], r[3] + 1, format!("={f}({}{}:{}{})", col_name(r[1]), r[0], col_name(r[3]), r[0]))
                 };
                 um.set_user_input(s, row, col, &f)?;
                 out = json!([row, col]);
             }
-            _ => return Err(format!("ไม่รู้จักคำสั่ง {name}")),
+            _ => return Ok(None),
         }
-        self.recalc();
-        Ok(out)
+        Ok(Some(out))
     }
 
     fn select(&mut self, s: u32, r: [i32; 4]) -> Result<(), String> {
@@ -509,87 +675,28 @@ impl Book {
         Ok(())
     }
 
-    fn sort(&mut self, s: u32, r: [i32; 4], by: i32, desc: bool) -> Result<(), String> {
-        let d = self.dim(s);
-        let r = [r[0], r[1], r[2].min(d[2]), r[3].min(d[3])];
-        let mut rows: Vec<(Option<f64>, String, i32)> = vec![];
-        for row in r[0]..=r[2] {
-            for c in r[1]..=r[3] {
-                if leaves_row(&self.um.get_cell_content(s, row, c)?, row) {
-                    return Err(format!("สูตรในช่อง {}{row} อ้างถึงแถวอื่น ถ้าเรียงแล้วผลจะผิด จึงยังไม่เรียงให้", col_name(c)));
-                }
-            }
-            let n = match self.um.get_model().get_cell_value_by_index(s, row, by) {
-                Ok(ironcalc_base::cell::CellValue::Number(n)) => Some(n),
-                _ => None,
-            };
-            rows.push((n, thai_key(&self.text(s, row, by)), row));
-        }
-        rows.sort_by(|a, b| {
-            let e = (a.1.is_empty() && a.0.is_none()).cmp(&(b.1.is_empty() && b.0.is_none()));
-            let o = match (a.0, b.0) {
-                (Some(x), Some(y)) => x.total_cmp(&y),
-                (Some(_), None) => std::cmp::Ordering::Less,
-                (None, Some(_)) => std::cmp::Ordering::Greater,
-                _ => a.1.cmp(&b.1),
-            };
-            e.then(if desc { o.reverse() } else { o })
-        });
-        // Formulas that only use their own row move with it, as if copied there.
-        let mut moved = vec![];
-        for (i, (_, _, from)) in rows.iter().enumerate() {
-            let mut cells = vec![];
-            for c in r[1]..=r[3] {
-                let t = self.um.get_cell_content(s, *from, c)?;
-                cells.push(if t.starts_with('=') { self.um.get_model().extend_to(s, *from, c, r[0] + i as i32, c)? } else { t });
-            }
-            moved.push(cells);
-        }
-        self.um.pause_evaluation();
-        for (i, cells) in moved.iter().enumerate() {
-            for (j, t) in cells.iter().enumerate() {
-                let (row, c) = (r[0] + i as i32, r[1] + j as i32);
-                if self.um.get_cell_content(s, row, c)? != *t {
-                    self.um.set_user_input(s, row, c, t)?;
-                }
-            }
-        }
-        self.um.resume_evaluation();
-        self.um.evaluate();
-        Ok(())
-    }
-
     pub fn stats(&self, s: u32, r: [i32; 4]) -> Value {
         let d = self.dim(s);
         let (mut n, mut cnt, mut sum) = (0, 0, 0.0);
-        for row in r[0]..=r[2].min(d[2]) {
+        let (mut min, mut max) = (f64::INFINITY, f64::NEG_INFINITY);
+        let hidden = self.hidden_rows(s);
+        // Rows a filter hides are not counted, as in Excel.
+        for row in (r[0]..=r[2].min(d[2])).filter(|r| !hidden.contains(r)) {
             for c in r[1]..=r[3].min(d[3]) {
                 match self.um.get_model().get_cell_value_by_index(s, row, c) {
                     Ok(ironcalc_base::cell::CellValue::Number(x)) => {
                         n += 1;
                         cnt += 1;
                         sum += x;
+                        min = min.min(x);
+                        max = max.max(x);
                     }
                     Ok(ironcalc_base::cell::CellValue::None) | Err(_) => {}
                     _ => cnt += 1,
                 }
             }
         }
-        json!({"count": cnt, "nums": n, "sum": sum, "avg": if n > 0 { sum / n as f64 } else { 0.0 }})
-    }
-
-    pub fn find(&self, s: u32, q: &str) -> Vec<[i32; 2]> {
-        let q = q.to_lowercase();
-        let d = self.dim(s);
-        let mut out = vec![];
-        for r in d[0]..=d[2] {
-            for c in d[1]..=d[3] {
-                if !q.is_empty() && self.text(s, r, c).to_lowercase().contains(&q) {
-                    out.push([r, c]);
-                }
-            }
-        }
-        out
+        json!({"count": cnt, "nums": n, "sum": sum, "avg": if n > 0 { sum / n as f64 } else { 0.0 }, "min": min, "max": max})
     }
 
     pub fn csv(&self, s: u32) -> String {
@@ -606,102 +713,6 @@ impl Book {
             o += "\r\n";
         }
         o
-    }
-
-    /// Pages for printing: columns shrink to fit the width, rows flow over pages.
-    pub fn pages(&self, s: u32, landscape: bool) -> Vec<(f32, f32, Vec<Item>)> {
-        let d = self.dim(s);
-        let (pw, ph) = if landscape { (841.9, 595.3) } else { (595.3, 841.9) };
-        let m = 36.0;
-        let ws: Vec<f32> = (1..=d[3]).map(|c| self.um.get_column_width(s, c).unwrap_or(90.0) as f32 * 0.75).collect();
-        let k = ((pw - 2.0 * m) / ws.iter().sum::<f32>().max(1.0)).min(1.0);
-        let merges = self.um.get_merged_cells(s).unwrap_or_default();
-        let hs: Vec<f32> = (1..=d[2]).map(|r| self.um.get_row_height(s, r).unwrap_or(25.0) as f32 * 0.75 * k).collect();
-        let mut out = vec![];
-        let mut items: Vec<Item> = vec![];
-        let mut y = m;
-        for r in 1..=d[2] {
-            let h = hs[r as usize - 1];
-            if y + h > ph - m && y > m {
-                out.push((pw, ph, std::mem::take(&mut items)));
-                y = m;
-            }
-            let mut x = m;
-            for c in 1..=d[3] {
-                let mut w = ws[c as usize - 1] * k;
-                let step = w;
-                let mut ch = h;
-                let mut covered = false;
-                for g in &merges {
-                    if r >= g.row && r < g.row + g.height && c >= g.column && c < g.column + g.width {
-                        if (g.row, g.column) == (r, c) {
-                            w = ws[c as usize - 1..(c + g.width - 1).min(d[3]) as usize].iter().sum::<f32>() * k;
-                            ch = hs[r as usize - 1..(r + g.height - 1).min(d[2]) as usize].iter().sum();
-                        } else {
-                            covered = true;
-                        }
-                    }
-                }
-                let st = self.um.get_cell_style(s, r, c).unwrap_or_default();
-                let hex = |c: &Color| self.um.resolve_color(c).trim_start_matches('#').to_string();
-                if !covered {
-                    if !matches!(st.fill.color, Color::None) {
-                        items.push(Item::Rect { x, y, w, h: ch, color: hex(&st.fill.color) });
-                    }
-                    let t = self.styled_text(s, r, c, Some(&st));
-                    if !t.is_empty() {
-                        let thai = t.chars().any(thai::is_thai);
-                        let look = Look {
-                            font: fonts::resolve(&st.font.name, st.font.b, st.font.i),
-                            size: st.font.sz as f32 * k,
-                            color: if matches!(st.font.color, Color::None) { "000000".into() } else { hex(&st.font.color) },
-                            hl: None,
-                            u: st.font.u,
-                            strike: st.font.strike,
-                            va: 0,
-                            ..Default::default()
-                        };
-                        let al = st.alignment.clone().unwrap_or_default();
-                        let num = matches!(self.um.get_cell_type(s, r, c), Ok(ironcalc_base::types::CellType::Number)) && !self.baht.contains_key(&(s, r, c));
-                        let align = match al.horizontal {
-                            HorizontalAlignment::Center | HorizontalAlignment::CenterContinuous => Align::Center,
-                            HorizontalAlignment::Right => Align::Right,
-                            HorizontalAlignment::General if num => Align::Right,
-                            _ => Align::Left,
-                        };
-                        let pad = 2.5 * k;
-                        // Unwrapped text runs on past its cell, as on screen; aligned text keeps its cell.
-                        let bw = if al.wrap_text || align != Align::Left { w - 2.0 * pad } else { 1e4 };
-                        let (its, th) = layout::text_box(&t, &look, bw.max(4.0), align);
-                        let _ = thai;
-                        let dy = match al.vertical {
-                            VerticalAlignment::Top => 0.0,
-                            VerticalAlignment::Center => (ch - th) / 2.0,
-                            _ => ch - th,
-                        };
-                        for mut i in its {
-                            i.shift(x + pad, y + dy);
-                            items.push(i);
-                        }
-                    }
-                }
-                let mut ln = |b: &Option<BorderItem>, x0, y0, x1, y1| {
-                    if let Some(b) = b {
-                        let w = if matches!(b.style, BorderStyle::Thin | BorderStyle::Dotted) { 0.5 } else { 1.2 };
-                        let color = if matches!(b.color, Color::None) { "000000".into() } else { self.um.resolve_color(&b.color).trim_start_matches('#').to_string() };
-                        items.push(Item::Line { x0, y0, x1, y1, w: w * k, color });
-                    }
-                };
-                ln(&st.border.top, x, y, x + step, y);
-                ln(&st.border.bottom, x, y + h, x + step, y + h);
-                ln(&st.border.left, x, y, x, y + h);
-                ln(&st.border.right, x + step, y, x + step, y + h);
-                x += step;
-            }
-            y += h;
-        }
-        out.push((pw, ph, items));
-        out
     }
 }
 
@@ -798,7 +809,7 @@ mod tests {
         assert_eq!(c.text(0, 3, 1), "1234.5");
         assert_eq!(c.text(0, 4, 1), "หนึ่งพันสองร้อยสามสิบสี่บาทห้าสิบสตางค์");
         assert_eq!(c.text(0, 1, 2), "24 ธ.ค. 2569");
-        let v = c.view(0, [1, 1, 8, 4]).unwrap();
+        let v = c.view(0, [1, 1, 8, 4], false).unwrap();
         assert_eq!(v["merges"], json!([[7, 1, 7, 3]]));
         assert_eq!(v["styles"][v["cells"][0][1].as_u64().unwrap() as usize]["b"], true);
         let parts = docx::unzip(&x).unwrap();

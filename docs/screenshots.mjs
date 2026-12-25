@@ -48,7 +48,9 @@ try {
     st([1, 1, 1, 1], 'font.b', 'true'); st([1, 1, 1, 1], 'font.size_delta', '6'); op('rowh', [1, 1, 1, 1], 36);
     st([3, 1, 3, 4], 'font.b', 'true'); st([3, 1, 3, 4], 'fill.color', '#1E7A4F'); st([3, 1, 3, 4], 'font.color', '#FFFFFF');
     st([9, 1, 9, 4], 'font.b', 'true'); st([9, 1, 9, 4], 'fill.color', '#E3F1E9'); st([4, 3, 9, 4], 'num_fmt', '#,##0.00');
-    op('border', [3, 1, 9, 4], ['All', 'thin']);
+    op('border', [3, 1, 9, 4], ['All', 'thin']); op('cf_add', [4, 4, 8, 4], { kind: 'bar', color: '#63BE7B' });
+    const id = +op('chart_add', [3, 1, 8, 4], { kind: 'bar', group: 'clustered', title: 'งบตามรายการ (บาท)', legend: '', at: [3, 6, 0, 0], size: [470, 290] });
+    op('chart_set', [1, 1, 1, 1], { id, ser: JSON.parse(b.extra(0)).charts[0].ser.slice(-1) });
     e.name = 'งบประมาณ'; e.dirty = false; kradat.show(e); e.resized?.();
   });
   await shot('sheet');

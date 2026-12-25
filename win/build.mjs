@@ -1,16 +1,17 @@
 // Builds dist/KradatSetup.exe with the C# compiler that is part of Windows. Nothing is downloaded.  node win/build.mjs
+// With --test 9.9.9 it makes dist/test-9.9.9.exe for test/update.mjs, which looks for updates on this computer only (or, with --github, at the real place).
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, rmSync } from 'node:fs';
 import { deflateRawSync, crc32 } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-const win = path.dirname(fileURLToPath(import.meta.url)), root = path.dirname(win), dist = path.join(root, 'dist'), work = path.join(dist, 'build');
+const win = path.dirname(fileURLToPath(import.meta.url)), root = path.dirname(win), dist = path.join(root, 'dist'), work = path.join(dist, process.argv[2] === '--test' ? 'build-test' : 'build');
 const fw = path.join(process.env.WINDIR, 'Microsoft.NET', 'Framework64', 'v4.0.30319'), W = f => path.join(win, f), B = f => path.join(work, f);
 rmSync(work, { recursive: true, force: true }); mkdirSync(work, { recursive: true });
 
 // The version lives in package.json only.
-const { version } = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
+const test = process.argv[2] === '--test' && process.argv[3], version = test || JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 writeFileSync(B('Version.cs'), `using System.Reflection;\n[assembly: AssemblyVersion("${version}.0")]\n[assembly: AssemblyFileVersion("${version}.0")]\n[assembly: AssemblyInformationalVersion("${version}")]\n[assembly: AssemblyCopyright("Copyright 2026 madara1150")]\nstatic class Build { public const string Version = "${version}"; }\n`);
 
 const csc = (out, code, ...more) => execFileSync(path.join(fw, 'csc.exe'), ['/nologo', '/codepage:65001', '/utf8output', '/optimize+', '/warnaserror+', '/target:winexe', `/win32icon:${W('kradat.ico')}`, `/win32manifest:${W('app.manifest')}`, `/out:${out}`, ...more, W(code), B('Version.cs')], { stdio: 'inherit' });
@@ -29,10 +30,10 @@ function zip(files) {
   return Buffer.concat([...parts, d, e]);
 }
 
-csc(B('Kradat.exe'), 'Kradat.cs', '/r:System.Windows.Forms.dll,System.Drawing.dll');
+csc(B('Kradat.exe'), 'Kradat.cs', '/r:System.Windows.Forms.dll,System.Drawing.dll,System.Web.Extensions.dll', W('Update.cs'), ...test && !process.argv.includes('--github') ? ['/define:TESTFEED'] : []);
 csc(B('Uninstall.exe'), 'Setup.cs', ...ui, '/define:UNINSTALL');
 const all = (from, to) => readdirSync(path.join(root, from), { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => path.join(f.parentPath, f.name)).map(f => [f, `${to}/${path.relative(path.join(root, from), f).replaceAll('\\', '/')}`]);
 writeFileSync(B('payload.zip'), zip([[B('Kradat.exe'), 'Kradat.exe'], [B('Uninstall.exe'), 'Uninstall.exe'], ...all('app', 'app'), ...all('licenses', 'licenses'), [path.join(root, 'LICENSE.md'), 'LICENSE.md']]));
-const out = path.join(dist, 'KradatSetup.exe');
+const out = path.join(dist, test ? `test-${test}.exe` : 'KradatSetup.exe');
 csc(out, 'Setup.cs', ...ui, `/resource:${B('payload.zip')},payload.zip`);
 console.log(out, version, (statSync(out).size / 1048576).toFixed(1), 'MB');

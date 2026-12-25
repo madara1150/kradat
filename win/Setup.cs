@@ -1,6 +1,6 @@
 // KradatSetup.exe (with the program packed inside) and Uninstall.exe (UNINSTALL) share this window.
 // Installs for the current user only, so no administrator rights are asked for. C# 5.
-//   /S  without a window     /D=folder  install there (last argument)
+//   /S  without a window     /D=folder  install there (last argument)     /update  started by the app: begin at once, then give the server back
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
@@ -38,6 +38,7 @@ static class Job
     public const string Version = Build.Version, Key = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Kradat", ListName = "installed.txt", Lnk = "กระดาษ.lnk";
     public static readonly string Default = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\Kradat");
     static string StartLnk { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), Lnk); } }
+    public static bool OnDesk { get { return File.Exists(DeskLnk); } }
     static string DeskLnk { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Lnk); } }
 
     public static string Installed()
@@ -260,7 +261,7 @@ static class Program
     static Window w;
     static Art art;
     static double target, shown, fold;
-    static bool uninstall = false, busy, dark;
+    static bool uninstall = false, auto, busy, dark;
     static string dir;
     static Action afterInk, onGo;
 
@@ -283,6 +284,7 @@ static class Program
             try { if (uninstall) Job.Uninstall(dir, _ => { }); else Job.Install(dir, true, _ => { }); return 0; }
             catch (Exception) { return 1; }
         }
+        auto = !uninstall && args.Contains("/update") && Job.Installed() != null;
         bool first;
         using (new Mutex(true, @"Local\KradatSetup", out first))
         {
@@ -340,7 +342,7 @@ static class Program
         double was = 0;
         CompositionTarget.Rendering += (o, e) => { var now = clock.Elapsed.TotalSeconds; Frame(Math.Min(.05, now - was)); was = now; };
         if (uninstall) AskRemove(); else Welcome();
-        w.Loaded += (o, e) => El<Button>("Go").Focus();
+        w.Loaded += (o, e) => { El<Button>("Go").Focus(); if (auto) { w.Topmost = true; w.Activate(); El<CheckBox>("Desk").IsChecked = Job.OnDesk; Start(); } };
         return w;
     }
 
@@ -383,6 +385,7 @@ static class Program
             try { job(p => target = uninstall ? 1 - p : p); } catch (Exception e) { bad = e; }
             w.Dispatcher.BeginInvoke((Action)(() =>
             {
+                if (auto) Serve(); // the open app window waits for it, whichever version it is now
                 if (bad == null) { target = uninstall ? 0 : 1; afterInk = done; Wait(); return; }
                 busy = false; target = uninstall ? 1 : 0;
                 Page(uninstall ? "ถอนไม่สำเร็จ" : "ติดตั้งไม่สำเร็จ", Why(bad), "ปิด", "ลองอีกครั้ง", again, !uninstall, false);
@@ -440,9 +443,16 @@ static class Program
         Page("กำลังติดตั้ง", "กำลังคัดลอกไฟล์และสร้างทางลัด", null, null, null, false, true);
         Work(at => Job.Install(dir, desk, at), () =>
         {
+            if (auto) { w.Close(); return; }
             Tb("Head").Tag = "done";
             Page("พร้อมใช้แล้ว", "เปิดกระดาษจากเมนู Start " + (desk ? "หรือเดสก์ท็อป" : "") + "ได้ทุกเมื่อ", "ปิด", "เปิดกระดาษ", () => { Process.Start(new ProcessStartInfo(Path.Combine(dir, "Kradat.exe")) { WorkingDirectory = dir, UseShellExecute = true }); w.Close(); }, false, false);
         }, Start);
+    }
+
+    static void Serve()
+    {
+        try { Process.Start(new ProcessStartInfo(Path.Combine(dir, "Kradat.exe"), "--serve") { WorkingDirectory = dir, UseShellExecute = true }); }
+        catch (Exception) { }
     }
 
     // ---- uninstall ----
