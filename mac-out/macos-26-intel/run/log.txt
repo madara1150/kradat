@@ -4,10 +4,12 @@ PASS the disk image opens
 PASS its signature is whole after copying
 x86_64 arm64
 
+empty program: NOT up after 61177 ms
+
 opened
-start 8295 ms
+start 6172 ms
 ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",true,1360,860,1,true,true]
-{"dark":"NSAppearanceNameAqua","title":"กระดาษ","full":false,"lights":"(13.0, 833.0, 14.0, 14.0)","edited":false}
+{"full":false,"lights":"(13.0, 833.0, 14.0, 14.0)","edited":false,"title":"กระดาษ","dark":"NSAppearanceNameAqua"}
 กระดาษ: เกี่ยวกับกระดาษ, เช็กรุ่นใหม่…, , บริการ, , ซ่อนกระดาษ, ซ่อนแอปอื่น, แสดงทั้งหมด, , ออกจากกระดาษ, Quit and Keep Windows
 ไฟล์: เอกสารใหม่, ตารางใหม่, เปิด…, , ปิดไฟล์, บันทึก, บันทึกเป็น…, , พิมพ์…
 แก้ไข: เลิกทำ, ทำซ้ำ, , ตัด, คัดลอก, วาง, เลือกทั้งหมด, , ค้นหา…, ค้นหาคำสั่ง…, , AutoFill, Start Dictation…, Start Dictation…, Emoji & Symbols, Emoji & Symbols, Emoji & Symbols
@@ -40,10 +42,71 @@ PASS recent files
 PASS opened from the list
 PASS dropped on the window
 PASS other files stay out of reach
-the open panel after 90192 ms
+the open panel after 60126 ms
 FAIL the open panel 
 PASS the open panel closes
-the save panel after 90110 ms
+waiting for:
+    455 Thread_33286   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 455 start  (in dyld) + 3240  [0x7ff80e3951d8]
+    +   455 main  (in Kradat) + 1643  [0x1083b0c9b]
+    +     455 -[NSApplication run]  (in AppKit) + 472  [0x7ff8126aa85c]
+    +       455 -[NSApplication(NSEventRouting) nextEventMatchingMask:untilDate:inMode:dequeue:]  (in AppKit) + 67  [0x7ff813367951]
+    +         455 -[NSApplication(NSEventRouting) _nextEventMatchingEventMask:untilDate:inMode:dequeue:]  (in AppKit) + 1265  [0x7ff813367e7b]
+    +           455 _DPSNextEvent  (in AppKit) + 800  [0x7ff8126b99c5]
+    +             455 _DPSBlockUntilNextEventMatchingListInMode  (in AppKit) + 172  [0x7ff812dc3f94]
+    +               455 _BlockUntilNextEventMatchingListInMode  (in HIToolbox) + 37  [0x7ff81b71a0ca]
+    +                 455 ReceiveNextEventCommon  (in HIToolbox) + 599  [0x7ff81b591c4d]
+    +                   455 RunCurrentEventLoopInMode  (in HIToolbox) + 283  [0x7ff81b58eb8b]
+    +                     455 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x7ff80e8fd367]
+    +                       444 __CFRunLoopRun  (in CoreFoundation) + 1354  [0x7ff80e835158]
+    +                       ! 444 __CFRunLoopServiceMachPort  (in CoreFoundation) + 145  [0x7ff80e8366bf]
+    +                       !   444 mach_msg  (in libsystem_kernel.dylib) + 19  [0x7ff80e736e56]
+    +                       !     444 mach_msg_overwrite  (in libsystem_kernel.dylib) + 586  [0x7ff80e73db66]
+    +                       !       444 mach_msg2_internal  (in libsystem_kernel.dylib) + 83  [0x7ff80e744f57]
+    +                       !         444 mach_msg2_trap  (in libsystem_kernel.dylib) + 10  [0x7ff80e736b4e]
+    +                       7 __CFRunLoopRun  (in CoreFoundation) + 2029  [0x7ff80e8353fb]
+    +                       ! 7 __CFRunLoopDoTimers  (in CoreFoundation) + 249  [0x7ff80e84dbcd]
+    +                       !   6 __CFRunLoopDoTimer  (in CoreFoundation) + 803  [0x7ff80e84df7d]
+    +                       !   : 6 __CFRUNLOOP_IS_CALLING_OUT_TO_A_TIMER_CALLBACK_FUNCTION__  (in CoreFoundation) + 20  [0x7ff80e84e332]
+    +                       !   :   6 __NSFireTimer  (in Foundation) + 67  [0x7ff80fae6fa8]
+    +                       !   :     6 thunk for @escaping @callee_guaranteed @Sendable (@guaranteed NSTimer) -> ()  (in Kradat) + 47  [0x1083d412f]
+    +                       !   :       6 partial apply for closure #1 in static Test.start(_:)  (in Kradat) + 74  [0x1083d40ea]
+    +                       !   :         5 specialized static MainActor.assumeIsolated<A>(_:file:line:)  (in Kradat) + 128  [0x1083b0f90]
+    +                       !   :         | 5 partial apply for closure #1 in closure #1 in static Test.start(_:)  (in Kradat) + 18  [0x1083d96c2]
+    +                       !   :         |   2 specialized static Test.tick(_:)  (in Kradat) + 201  [0x1083d9019]
+    +                       !   :         |   + 2 URL.appendingPathComponent(_:)  (in Foundation) + 69  [0x7ff8102febd5]
+    +                       !   :         |   +   2 specialized _SwiftURL.appending<A>(path:directoryHint:encodingSlashes:compatibility:)  (in Foundation) + 4644  [0x7ff81033c184]
+    +                       !   :         |   +     2 lstat$INODE64  (in libsystem_kernel.dylib) + 10  [0x7ff80e73dde6]
+    +                       !   :         |   2 specialized static Test.tick(_:)  (in Kradat) + 283  [0x1083d906b]
+    +                       !   :         |   + 2 String.init(contentsOf:encoding:)  (in Foundation) + 53  [0x7ff8102d0f85]
+    +                       !   :         |   +   2 specialized Data.init(contentsOf:options:)  (in Foundation) + 100  [0x7ff80fe61c54]
+    +                       !   :         |   +     2 readDataFromFile(path:reportProgress:maxLength:options:)  (in Foundation) + 66  [0x7ff80fe6bd02]
+    +                       !   :         |   +       2 readBytesFromFile(path:reportProgress:maxLength:options:attributesToRead:attributes:)  (in Foundation) + 667  [0x7ff80fe6dabb]
+    +                       !   :         |   +         2 specialized closure #1 in String.withFileSystemRepresentation<A>(_:)  (in Foundation) + 72  [0x7ff8102c24a8]
+    +                       !   :         |   +           1 ???  (in libswiftDarwin.dylib)  load address 0x7ff9175a9000 + 0xbb0  [0x7ff9175a9bb0]
+    +                       !   :         |   +           1 open  (in libsystem_kernel.dylib) + 202  [0x7ff80e74029a]
+    +                       !   :         |   +             1 __open  (in libsystem_kernel.dylib) + 10  [0x7ff80e737332]
+    +                       !   :         |   1 specialized static Test.tick(_:)  (in Kradat) + 139  [0x1083d8fdb]
+    +                       !   :         1 specialized static MainActor.assumeIsolated<A>(_:file:line:)  (in Kradat) + 77  [0x1083b0f5d]
+    +                       !   :           1 swift_task_isCurrentExecutorWithFlagsImpl(swift::SerialExecutorRef, swift::swift_task_is_current_executor_flag)  (in libswift_Concurrency.dylib) + 344  [0x7ffe17924e58]
+    +                       !   :             1 pthread_main_np  (in libsystem_pthread.dylib) + 0  [0x7ff80e77720d]
+    +                       !   1 __CFRunLoopDoTimer  (in CoreFoundation) + 314  [0x7ff80e84dd94]
+    +                       !     1 __CFArmNextTimerInMode  (in CoreFoundation) + 587  [0x7ff80e7ff411]
+    +                       !       1 mk_timer_arm  (in libsystem_kernel.dylib) + 10  [0x7ff80e736c4a]
+    +                       3 __CFRunLoopRun  (in CoreFoundation) + 916  [0x7ff80e834fa2]
+    +                       ! 3 __CFRunLoopDoSources0  (in CoreFoundation) + 203  [0x7ff80e8362ea]
+    +                       !   3 __CFRunLoopDoSource0  (in CoreFoundation) + 157  [0x7ff80e83652a]
+    +                       !     3 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__  (in CoreFoundation) + 17  [0x7ff80e836588]
+    +                       !       3 WTF::RunLoop::performWork(void*)  (in JavaScriptCore) + 26  [0x7ff90e81f32a]
+    +                       !         3 WTF::RunLoop::performWork()  (in JavaScriptCore) + 473  [0x7ff90e81da29]
+    +                       !           2 IPC::Connection::dispatchIncomingMessages()  (in WebKit) + 535  [0x7ff918888a07]
+    +                       !           : 2 IPC::Connection::dispatchMessage(WTF::UniqueRef<IPC::Decoder>)  (in WebKit) + 297  [0x7ff91888839f]
+    +                       !           :   2 WebKit::WebProcessProxy::didReceiveMessage(IPC::Connection&, IPC::Decoder&)  (in WebKit) + 1162  [0x7ff917d9972a]
+    +                       !           :     2 WebKit::WebProcessProxy::dispatchMessage(IPC::Connection&, IPC::Decoder&)  (in WebKit) + 32  [0x7ff918362864]
+    +                       !           :       2 IPC::MessageReceiverMap::dispatchMessage(IPC::Connection&, IPC::Decoder&)  (in WebKit) + 344  [0x7ff9188b1b44]
+    +                       !           :         2 WebKit::RemoteLayerTreeDrawingAreaProxy::didReceiveMessage(IPC::Connection&, IPC::Decoder&)  (in WebKit) + 2475  [0x7ff917c8e277]
+    +                       !           :           1 WebKit::RemoteLayerTreeDrawingAreaProxy::commitLayerTree(IPC::Connection&, WebKit::RemoteLayerTreeCommitBundle const&, WTF::HashMap<WTF::ObjectIdentifierGeneric<WebKit::ImageBufferSetIdentifierType, WTF::ObjectIdentifierMainThreadAccessTraits<unsigned long long>, unsigned long long>, std::unique_ptr<WebKit::BufferSetBackendHandle>, WTF::DefaultHash<WTF::ObjectIdentifierGeneric<WebKit::ImageBufferSetIdentifierType, WTF::ObjectIdentifierMainThreadAccessTraits<unsigned long long>, unsigned long long>>, WTF::HashTraits<WTF::ObjectIdentifierGeneric<WebKit::ImageBufferSetIdentifierType, WTF::ObjectIdentifierMainThreadAccessTraits<unsigned long long>, unsigned long long>>, WTF::HashTraits<std::unique_ptr<WebKit::BufferSetBackendHandle>>, WTF::HashTableTraits, (WTF::ShouldValidateKey)1, WTF::FastMalloc>&&)  (in WebKit) + 1664  [0x7ff91802df36]
+the save panel after 60121 ms
 FAIL the save panel 
 PASS the save panel closes
 PASS printed
@@ -61,9 +124,9 @@ PASS exported
 PASS opened
 PASS pinch
 PASS a picture is picked
-PASS full screen
-PASS export menu
-{"dark":"NSAppearanceNameDarkAqua","edited":true,"lights":"(13.0, 833.0, 14.0, 14.0)","title":"รายงาน ๑ – กระดาษ","full":false}
+FAIL full screen 
+FAIL export menu 
+{"edited":true,"dark":"NSAppearanceNameDarkAqua","full":true,"lights":"(9.0, 41.0, 14.0, 14.0)","title":"รายงาน ๑ – กระดาษ"}
 PASS quits at once without unsaved work
 opened
 PASS a file from Finder starts the program
@@ -82,4 +145,4 @@ PASS one program, no disk left
 PASS downloads are removed
 PASS its signature is whole
 PASS ends after the answer
-END, 2 bad
+END, 4 bad
