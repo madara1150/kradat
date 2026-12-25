@@ -4,10 +4,12 @@ PASS the disk image opens
 PASS its signature is whole after copying
 x86_64 arm64
 
+empty program: up after 1850 ms
+
 opened
-start 3576 ms
-["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",true,1024,681,1,true,true]
-{"title":"กระดาษ","edited":false,"dark":"NSAppearanceNameAqua","lights":"(13.0, 653.0, 14.0, 16.0)","full":false}
+start 4101 ms
+["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",true,1024,684,1,true,true]
+{"title":"กระดาษ","dark":"NSAppearanceNameAqua","lights":"(13.0, 656.0, 14.0, 16.0)","full":false,"edited":false}
 กระดาษ: เกี่ยวกับกระดาษ, เช็กรุ่นใหม่…, , บริการ, , ซ่อนกระดาษ, ซ่อนแอปอื่น, แสดงทั้งหมด, , ออกจากกระดาษ
 ไฟล์: เอกสารใหม่, ตารางใหม่, เปิด…, , ปิดไฟล์, บันทึก, บันทึกเป็น…, , พิมพ์…
 แก้ไข: เลิกทำ, ทำซ้ำ, , ตัด, คัดลอก, วาง, เลือกทั้งหมด, , ค้นหา…, ค้นหาคำสั่ง…, , AutoFill, Start Dictation…, Start Dictation…, Emoji & Symbols, Emoji & Symbols, Emoji & Symbols
@@ -40,8 +42,12 @@ PASS recent files
 PASS opened from the list
 PASS dropped on the window
 PASS other files stay out of reach
+the open panel after 765 ms
 PASS the open panel
+PASS the open panel closes
+the save panel after 54 ms
 PASS the save panel
+PASS the save panel closes
 PASS printed
 PASS formulas typed by hand
 PASS command and up stops at the first filled cell
@@ -59,7 +65,7 @@ PASS pinch
 PASS a picture is picked
 PASS full screen
 PASS export menu
-{"dark":"NSAppearanceNameDarkAqua","title":"รายงาน ๑ – กระดาษ","edited":true,"lights":"(13.0, 656.0, 14.0, 16.0)","full":false}
+{"edited":true,"lights":"(13.0, 656.0, 14.0, 16.0)","full":false,"title":"รายงาน ๑ – กระดาษ","dark":"NSAppearanceNameDarkAqua"}
 PASS quits at once without unsaved work
 opened
 PASS a file from Finder starts the program
