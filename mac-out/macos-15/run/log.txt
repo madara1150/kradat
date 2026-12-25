@@ -4,12 +4,12 @@ PASS the disk image opens
 PASS its signature is whole after copying
 x86_64 arm64
 
-empty program: up after 1850 ms
+empty program: up after 1802 ms
 
 opened
-start 4101 ms
+start 3839 ms
 ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",true,1024,684,1,true,true]
-{"title":"กระดาษ","dark":"NSAppearanceNameAqua","lights":"(13.0, 656.0, 14.0, 16.0)","full":false,"edited":false}
+{"full":false,"title":"กระดาษ","edited":false,"dark":"NSAppearanceNameAqua","lights":"(13.0, 656.0, 14.0, 16.0)"}
 กระดาษ: เกี่ยวกับกระดาษ, เช็กรุ่นใหม่…, , บริการ, , ซ่อนกระดาษ, ซ่อนแอปอื่น, แสดงทั้งหมด, , ออกจากกระดาษ
 ไฟล์: เอกสารใหม่, ตารางใหม่, เปิด…, , ปิดไฟล์, บันทึก, บันทึกเป็น…, , พิมพ์…
 แก้ไข: เลิกทำ, ทำซ้ำ, , ตัด, คัดลอก, วาง, เลือกทั้งหมด, , ค้นหา…, ค้นหาคำสั่ง…, , AutoFill, Start Dictation…, Start Dictation…, Emoji & Symbols, Emoji & Symbols, Emoji & Symbols
@@ -42,10 +42,10 @@ PASS recent files
 PASS opened from the list
 PASS dropped on the window
 PASS other files stay out of reach
-the open panel after 765 ms
+the open panel after 745 ms
 PASS the open panel
 PASS the open panel closes
-the save panel after 54 ms
+the save panel after 55 ms
 PASS the save panel
 PASS the save panel closes
 PASS printed
@@ -63,9 +63,12 @@ PASS exported
 PASS opened
 PASS pinch
 PASS a picture is picked
+full screen true after 2521 ms
 PASS full screen
+full screen false after 1702 ms
+PASS and back
 PASS export menu
-{"edited":true,"lights":"(13.0, 656.0, 14.0, 16.0)","full":false,"title":"รายงาน ๑ – กระดาษ","dark":"NSAppearanceNameDarkAqua"}
+{"title":"รายงาน ๑ – กระดาษ","full":false,"dark":"NSAppearanceNameDarkAqua","lights":"(13.0, 656.0, 14.0, 16.0)","edited":true}
 PASS quits at once without unsaved work
 opened
 PASS a file from Finder starts the program
